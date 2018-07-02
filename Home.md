@@ -1,4 +1,4 @@
-Welcome to the CoreDdd documentation wiki! CoreDdd is a set of open-source .NET libraries helping with [DDD](https://en.wikipedia.org/wiki/Domain-driven_design) and [CQRS](https://martinfowler.com/bliki/CQRS.html). The intention of CoreDdd libraries is to provide basic DDD and CQRS infrastructure, so a developer can concentrate on building the business features, and not on re-inventing the DDD/CQRS infrastructure code.
+Welcome to the CoreDdd documentation wiki! CoreDdd is a set of open-source .NET libraries helping with [DDD](https://en.wikipedia.org/wiki/Domain-driven_design) and [CQRS](https://martinfowler.com/bliki/CQRS.html). Supports both full .NET framework and .NET Core. The intention of CoreDdd libraries is to provide basic DDD and CQRS infrastructure, so a developer can concentrate on building the business features, and not on re-inventing the DDD/CQRS infrastructure code.
 
 There are following CoreDdd libraries available on nuget:  
 https://www.nuget.org/packages/CoreDdd  
@@ -11,5 +11,11 @@ https://www.nuget.org/packages/CoreIoC
 https://www.nuget.org/packages/CoreIoC.Castle  
 https://www.nuget.org/packages/CoreIoC.Ninject  
 https://www.nuget.org/packages/CoreUtils  
+
+To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/packages/CoreDdd) package into your project, and create a domain entity derived from `Entity` and implementing `IAggregateRoot` interface:
+
+    public class Product : Entity, IAggregateRoot
+    {
+    }
 
 
