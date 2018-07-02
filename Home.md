@@ -21,3 +21,6 @@ To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/pack
     }
 
 By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a repository/database.
+
+To persist `Product` entity into a database, follow these steps:
+1. Add [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate) package into the project.
