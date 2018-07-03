@@ -127,6 +127,8 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
         }
 ```
 
+You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL.
+
 6. Persist a `Product` entity using the following code:
 
 ```c#
