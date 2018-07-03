@@ -157,3 +157,4 @@ You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlC
             }
 ```
 
+The entity persistence sample above is available [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleConsoleApp) as .NET Core console app.
