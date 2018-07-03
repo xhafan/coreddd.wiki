@@ -40,7 +40,7 @@ To persist an entity (e.g. `Product` entity) into a database, follow these steps
         }
     }
 ```
-3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into, SQLite example:
+3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into. SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -61,6 +61,46 @@ To persist an entity (e.g. `Product` entity) into a database, follow these steps
 </hibernate-configuration>
 ```
 
+SQL server example:
+
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<hibernate-configuration xmlns="urn:nhibernate-configuration-2.2">
+  <session-factory>
+
+    <property name="connection.connection_string">Server=<server name>; User=<user name>;Password=<password>;Initial Catalog=CoreDddSampleConsoleApp;</property>
+    <property name="dialect">NHibernate.Dialect.MsSql2008Dialect</property>
+    <property name="connection.driver_class">NHibernate.Driver.SqlClientDriver</property>
+
+    <property name="connection.provider">NHibernate.Connection.DriverConnectionProvider</property>
+    <property name="show_sql">false</property>
+    <property name="proxyfactory.factory_class">NHibernate.Bytecode.DefaultProxyFactoryFactory, NHibernate</property>
+    <property name="transaction.use_connection_on_system_prepare">false</property>
+
+  </session-factory>
+</hibernate-configuration>
+```
+PostgreSQL example:
+
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<hibernate-configuration xmlns="urn:nhibernate-configuration-2.2">
+  <session-factory>
+
+    <property name="connection.connection_string">Server=<server name>;Port=5432;Database=CoreDddSampleConsoleApp;User Id=<user name>;Password=<password>;Enlist=true</property>
+    <property name="dialect">NHibernate.Dialect.PostgreSQL82Dialect</property>
+    <property name="connection.driver_class">NHibernate.Driver.NpgsqlDriver</property>
+
+    <property name="connection.provider">NHibernate.Connection.DriverConnectionProvider</property>
+    <property name="show_sql">false</property>
+    <property name="proxyfactory.factory_class">NHibernate.Bytecode.DefaultProxyFactoryFactory, NHibernate</property>
+    <property name="transaction.use_connection_on_system_prepare">false</property>
+
+  </session-factory>
+</hibernate-configuration>
+```
+
+
 In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy hibernate.cfg.xml into the build output folder (e.g. bin\Debug\netcoreapp2.1).
 
-4. Add [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package into the project.
+4. Add your database provider package into the project, e.g. [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/).
