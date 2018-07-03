@@ -104,3 +104,54 @@ PostgreSQL example:
 In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy hibernate.cfg.xml into the build output folder (e.g. bin\Debug\netcoreapp2.1).
 
 4. Add your data provider package into the project, e.g. [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) for SQLite, [System.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient/) for SQL Server, [Npgsql](https://www.nuget.org/packages/Npgsql/) for PostgreSQL.
+
+5. Add a method to create a database, SQLite example:
+
+```c#
+        private static void _CreateDatabase(INhibernateConfigurator nhibernateConfigurator)
+        {
+            var configuration = nhibernateConfigurator.GetConfiguration();
+            var connectionString = configuration.Properties["connection.connection_string"];
+
+            using (var connection = new SQLiteConnection(connectionString))
+            {
+                connection.Open();
+                new SchemaExport(configuration).Execute(
+                        useStdOut: true,
+                        execute: true,
+                        justDrop: false,
+                        connection: connection,
+                        exportOutput: Console.Out)
+                    ;
+            }
+        }
+```
+
+6. Persist a `Product` entity using the following code:
+
+```c#
+            var nhibernateConfigurator = new CoreDddSampleNhibernateConfigurator();
+            _CreateDatabase(nhibernateConfigurator);
+
+            using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
+            {
+                unitOfWork.BeginTransaction();
+
+                var productRepository = new NhibernateRepository<Product>(unitOfWork);
+
+                try
+                {
+                    var product = new Product();
+
+                    productRepository.Save(product);
+
+                    unitOfWork.Commit();
+                }
+                catch
+                {
+                    unitOfWork.Rollback();
+                    throw;
+                }
+            }
+```
+
