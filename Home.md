@@ -22,7 +22,7 @@ To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/pack
 ```
 By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a repository/database.
 
-To persist `Product` entity into a database, follow these steps:
+To persist an entity (e.g. `Product` entity) into a database, follow these steps:
 1. Add [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate) package into the project.
 2. Create a new NHibernate configurator class derived from `NhibernateConfigurator` to configure NHibernate and to let it know where to look for entities for persistence:
 
@@ -40,7 +40,7 @@ To persist `Product` entity into a database, follow these steps:
         }
     }
 ```
-3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into:
+3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into, SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -61,6 +61,6 @@ To persist `Product` entity into a database, follow these steps:
 </hibernate-configuration>
 ```
 
-In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy hibernate.cfg.xml into the build output folder (e.g. bin\Debug\netcoreapp2.1)
+In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy hibernate.cfg.xml into the build output folder (e.g. bin\Debug\netcoreapp2.1).
 
-
+4. Add [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package into the project.
