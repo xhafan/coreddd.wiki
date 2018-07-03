@@ -24,3 +24,43 @@ By deriving from `Entity` class the domain entity gets `Id` of type `int`, and b
 
 To persist `Product` entity into a database, follow these steps:
 1. Add [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate) package into the project.
+2. Create a new NHibernate configurator class derived from `NhibernateConfigurator` to configure NHibernate and to let it know where to look for entities for persistence:
+
+```c#
+    public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+    {
+        public CoreDddSampleNhibernateConfigurator()
+            : base(mapDtoAssembly: false)
+        {
+        }
+
+        protected override Assembly[] GetAssembliesToMap(bool mapDtoAssembly)
+        {
+            return new[] { typeof(Product).Assembly };
+        }
+    }
+```
+3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into:
+
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<hibernate-configuration xmlns="urn:nhibernate-configuration-2.2">
+  <session-factory>
+
+    <property name="connection.connection_string">Data Source=CoreDddSampleConsoleApp.db</property>
+    <property name="dialect">NHibernate.Dialect.SQLiteDialect</property>
+    <property name="connection.driver_class">NHibernate.Driver.SQLite20Driver</property>
+    <property name="connection.release_mode">on_close</property>
+
+    <property name="connection.provider">NHibernate.Connection.DriverConnectionProvider</property>
+    <property name="show_sql">false</property>
+    <property name="proxyfactory.factory_class">NHibernate.Bytecode.DefaultProxyFactoryFactory, NHibernate</property>
+    <property name="transaction.use_connection_on_system_prepare">false</property>
+
+  </session-factory>
+</hibernate-configuration>
+```
+
+In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy hibernate.cfg.xml into the build output folder (e.g. bin\Debug\netcoreapp2.1)
+
+
