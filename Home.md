@@ -1,6 +1,6 @@
 Welcome to the CoreDdd documentation wiki! 
 
-CoreDdd is a set of open-source .NET libraries helping with [DDD](https://stackoverflow.com/questions/1222392/can-someone-explain-domain-driven-design-ddd-in-plain-english-please/) and [CQRS](https://martinfowler.com/bliki/CQRS.html). The intention of CoreDdd libraries is to provide basic DDD and CQRS infrastructure, so a developer can concentrate on building the business features, and not on re-inventing the DDD/CQRS infrastructure code. Domain entity database persistence is currently supported only via [NHibernate](http://nhibernate.info). CoreDdd supports full .NET framework and .NET Core. The library was tested on Windows and Linux with databases SQL Server, PostgreSQL and SQLite.
+CoreDdd is a set of open-source .NET libraries helping with [DDD](https://stackoverflow.com/questions/1222392/can-someone-explain-domain-driven-design-ddd-in-plain-english-please/) and [CQRS](https://martinfowler.com/bliki/CQRS.html). The intention of CoreDdd libraries is to provide basic DDD and CQRS infrastructure, so a developer can concentrate on building the business features, and not on re-inventing the DDD/CQRS infrastructure code. Domain entity database persistence is currently supported only via [NHibernate](http://nhibernate.info) into a SQL database. CoreDdd supports full .NET framework and .NET Core. The library was tested on Windows and Linux with databases SQL Server, PostgreSQL and SQLite.
 
 There are following CoreDdd libraries available on nuget:  
 https://www.nuget.org/packages/CoreDdd  
@@ -22,4 +22,6 @@ To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/pack
 ```
 By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a repository/database.
 
-[Here](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence)'s how to persist an entity into a database.
+Here are couple of tutorials:
+* [Persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence) into a database.
+* 
