@@ -1,4 +1,4 @@
-Welcome to the CoreDdd documentation wiki! 
+Welcome to the CoreDdd documentation wiki! Currently it is a **work in progress**.
 
 CoreDdd is a set of open-source .NET libraries helping with [DDD](https://stackoverflow.com/questions/1222392/can-someone-explain-domain-driven-design-ddd-in-plain-english-please/) and [CQRS](https://martinfowler.com/bliki/CQRS.html). The intention of CoreDdd libraries is to provide basic DDD and CQRS infrastructure, so a developer can concentrate on building the business features, and not on re-inventing the DDD/CQRS infrastructure code. Domain entity database persistence is currently supported only via [NHibernate](http://nhibernate.info) into a SQL database. CoreDdd supports full .NET framework and .NET Core. The library was tested on Windows and Linux with databases SQL Server, PostgreSQL and SQLite.
 
