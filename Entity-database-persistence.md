@@ -119,7 +119,7 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
         }
 ```
 
-You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL.
+You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL. This sample uses NHibernate `SchemaExport` feature which is able to generate SQL create database script from the domain entities code  and execute it against the database.
 
 6. Persist a `Ship` entity using the following code:
 
@@ -146,5 +146,5 @@ You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlC
                 }
             }
 ```
-
+This code sample uses CoreDdd [NhibernateUnitOfWork](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/UnitOfWorks/NhibernateUnitOfWork.cs) which is a transactional wrapper around NHibernate [session](https://stackoverflow.com/questions/3829026/what-is-nhibernate-session-exactly).
 The entity persistence sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/PersistNewEntity/PersistNewEntitySample.cs) as .NET Core console app.
