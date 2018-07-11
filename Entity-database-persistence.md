@@ -1,4 +1,4 @@
-To persist an entity, for example `Policy` entity (insurance domain):
+To persist an entity, for example a `Policy` entity (insurance domain):
 ```c#
     public class Policy : Entity, IAggregateRoot
     {
@@ -12,18 +12,20 @@ into a database, follow these steps:
 ```c#
     public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
     {
-        public CoreDddSampleNhibernateConfigurator()
-            : base(mapDtoAssembly: false)
+        public CoreDddSampleNhibernateConfigurator(bool shouldMapDtos)
+            : base(shouldMapDtos)
         {
         }
 
-        protected override Assembly[] GetAssembliesToMap(bool mapDtoAssembly)
+        protected override Assembly[] GetAssembliesToMap()
         {
-            return new[] { typeof(Policy).Assembly };
+            return new[] {typeof(Policy).Assembly};
         }
     }
 ```
-3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into. SQLite example:
+3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into.  
+
+SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -140,4 +142,4 @@ You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlC
             }
 ```
 
-The entity persistence sample above is available [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleConsoleApp) as .NET Core console app.
+An entity persistence sample is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/PersistNewEntity/PersistNewEntitySample.cs) as .NET Core console app.
