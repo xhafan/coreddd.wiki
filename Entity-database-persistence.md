@@ -24,14 +24,9 @@ into a database, follow these steps:
 ```c#
     public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
     {
-        public CoreDddSampleNhibernateConfigurator(bool shouldMapDtos)
-            : base(shouldMapDtos)
-        {
-        }
-
         protected override Assembly[] GetAssembliesToMap()
         {
-            return new[] {typeof(Ship).Assembly};
+            return new[] { typeof(Ship).Assembly };
         }
     }
 ```
