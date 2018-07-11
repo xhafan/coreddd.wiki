@@ -29,7 +29,7 @@ select
     , Name
 from Ship 
 ```
-Add a new query handler:
+Now add a new query handler:
 ```c#
     public class GetShipsByNameQueryHandler : BaseQueryOverHandler<GetShipsByNameQuery>
     {
