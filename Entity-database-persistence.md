@@ -97,26 +97,24 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
 
 4. Add your data provider package into the project, e.g. [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) for SQLite, [System.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient/) for SQL Server, [Npgsql](https://www.nuget.org/packages/Npgsql/) for PostgreSQL.
 
-5. Add a method to create a database, SQLite example:
+5. To persist an entity into a database, the database needs to be created first. Use the following code sample to create a database, SQLite example:
 
 ```c#
-        private static void _CreateDatabase(INhibernateConfigurator nhibernateConfigurator)
-        {
+            var nhibernateConfigurator = new CoreDddSampleNhibernateConfigurator();
             var configuration = nhibernateConfigurator.GetConfiguration();
             var connectionString = configuration.Properties["connection.connection_string"];
 
             using (var connection = new SQLiteConnection(connectionString))
             {
                 connection.Open();
-                new SchemaExport(configuration).Execute(
-                        useStdOut: true,
-                        execute: true,
-                        justDrop: false,
-                        connection: connection,
-                        exportOutput: Console.Out)
-                    ;
+                await new SchemaExport(configuration).ExecuteAsync(
+                    useStdOut: true,
+                    execute: true,
+                    justDrop: false,
+                    connection: connection,
+                    exportOutput: Console.Out
+                );
             }
-        }
 ```
 
 You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL. This code sample uses NHibernate `SchemaExport` feature which is able to generate SQL create database script from the domain entities code  and execute it against the database.
