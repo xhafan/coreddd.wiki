@@ -30,7 +30,7 @@ into a database, follow these steps:
         }
     }
 ```
-3. Add a new file hibernate.cfg.xml into the solution to configure which database to persist the entities into.  
+3. Add a new file hibernate.cfg.xml into the project to configure which database to persist the entities into.  
 
 SQLite example:
 
