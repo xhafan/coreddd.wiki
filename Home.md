@@ -16,10 +16,10 @@ https://www.nuget.org/packages/CoreUtils
 
 To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/packages/CoreDdd) package into your project, and create a domain entity derived from `Entity` and implementing `IAggregateRoot` interface, example:
 ```c#
-    public class Product : Entity, IAggregateRoot
+    public class Ship : Entity, IAggregateRoot
     {
     }
 ```
-By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a repository/database. 
+By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a database using [repository](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/PersistNewEntity/PersistNewEntitySample.cs#L17). Non-aggregate root entities (those derived from `Entity` but not implementing `IAggregateRoot` interface) is not possible to directly load from database via repository.
 
 Once an entity is [persisted into a database](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), it can be [queried](https://github.com/xhafan/coreddd/wiki/Query).
