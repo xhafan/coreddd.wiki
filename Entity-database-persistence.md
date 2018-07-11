@@ -1,6 +1,6 @@
-To persist an entity, for example `Product` entity:
+To persist an entity, for example `Policy` entity (insurance domain):
 ```c#
-    public class Product : Entity, IAggregateRoot
+    public class Policy : Entity, IAggregateRoot
     {
     }
 ```
@@ -19,7 +19,7 @@ into a database, follow these steps:
 
         protected override Assembly[] GetAssembliesToMap(bool mapDtoAssembly)
         {
-            return new[] { typeof(Product).Assembly };
+            return new[] { typeof(Policy).Assembly };
         }
     }
 ```
@@ -112,7 +112,7 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
 
 You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL.
 
-6. Persist a `Product` entity using the following code:
+6. Persist a `Policy` entity using the following code:
 
 ```c#
             var nhibernateConfigurator = new CoreDddSampleNhibernateConfigurator();
@@ -122,13 +122,13 @@ You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlC
             {
                 unitOfWork.BeginTransaction();
 
-                var productRepository = new NhibernateRepository<Product>(unitOfWork);
+                var policyRepository = new NhibernateRepository<Policy>(unitOfWork);
 
                 try
                 {
-                    var product = new Product();
+                    var policy = new Policy();
 
-                    productRepository.Save(product);
+                    policyRepository.Save(policy);
 
                     unitOfWork.Commit();
                 }
