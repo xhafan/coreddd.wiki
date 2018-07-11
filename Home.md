@@ -20,8 +20,6 @@ To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/pack
     {
     }
 ```
-By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a repository/database.
+By deriving from `Entity` class the domain entity gets `Id` of type `int`, and by implementing `IAggregateRoot` interface the domain entity is marked as an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, which is available to be persisted and retrieved from a repository/database. 
 
-Here are couple of tutorials:
-* [Persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence) into a database.
-* 
+Once an entity is [persisted into a database](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), it can be [queried](https://github.com/xhafan/coreddd/wiki/Query).
