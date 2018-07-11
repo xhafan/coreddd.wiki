@@ -46,3 +46,34 @@ Now add a new query handler:
         }
     }
 ```
+Execute the query using the following code:
+```c#
+            using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
+            {
+                unitOfWork.BeginTransaction();
+
+                var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
+                
+                try
+                {
+                    var ship = new Ship("lady starlight", tonnage: 10m);
+                    await shipRepository.SaveAsync(ship);
+
+                    unitOfWork.Flush();
+
+                    var getShipByNameQuery = new GetShipsByNameQuery {ShipName = "lady"};
+                    var getShipByNameQueryHandler = new GetShipsByNameQueryHandler(unitOfWork);
+
+                    var shipDtos = await getShipByNameQueryHandler.ExecuteAsync<ShipDto>(getShipByNameQuery);
+
+                    Console.WriteLine($"Ship by name query was executed. Number of ships queried: {shipDtos.Count()}");
+
+                    unitOfWork.Commit();
+                }
+                catch
+                {
+                    unitOfWork.Rollback();
+                    throw;
+                }
+            }
+```
