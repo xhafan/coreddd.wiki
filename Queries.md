@@ -1,8 +1,8 @@
-CoreDdd encourages [CQRS](https://martinfowler.com/bliki/CQRS.html) and application queries to be explicitly implemented as a query and a query handler instead of querying data directly from a random places in the code. A query implements [IQuery](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQuery.cs) interface, and a query handler implements [IQueryHandler&lt;TQuery&gt;](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryHandler.cs) interface, or is derived from [BaseQueryOverHandler](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/Queries/BaseQueryOverHandler.cs) for NHibernate [QueryOver](http://nhibernate.info/blog/2009/12/17/queryover-in-nh-3-0.html) SQL queries, or from [BaseAdoNetQueryHandler](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/Queries/BaseAdoNetQueryHandler.cs) for ADO.NET SQL queries.
+CoreDdd encourages [CQRS](https://martinfowler.com/bliki/CQRS.html) and application queries to be explicitly implemented as a query and a query handler instead of querying data directly in the code. A CoreDdd query implements [IQuery](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQuery.cs) interface, and a query handler implements [IQueryHandler&lt;TQuery&gt;](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryHandler.cs) interface, or is derived from [BaseQueryOverHandler](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/Queries/BaseQueryOverHandler.cs) for NHibernate [QueryOver](http://nhibernate.info/blog/2009/12/17/queryover-in-nh-3-0.html) SQL queries, or from [BaseAdoNetQueryHandler](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/Queries/BaseAdoNetQueryHandler.cs) for ADO.NET SQL queries.
 
 CoreDdd queries should return data in a [DTO](https://stackoverflow.com/questions/1051182/what-is-data-transfer-object) form. The recommended way is to map DTO objects into database views, where the database view contains SQL which queries domain entity tables. The advantage of this approach is that a developer can fine tune the database view SQL code instead of relying on the generated SQL code when using NHibernate QueryOver/[Criteria](http://nhibernate.info/doc/nhibernate-reference/querycriteria.html) with domain entities and their associations.
 
-Before creating a new query, first [persist the entities](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence) the query will use. Then create a new query, for instance _get ships by name query_, add the following class:
+Before creating a new query, first [persist the entities](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence) the query will use. Then create a new query, for instance _get ships by name query_:
 
 ```c#
     public class GetShipsByNameQuery : IQuery
@@ -10,7 +10,7 @@ Before creating a new query, first [persist the entities](https://github.com/xha
         public string ShipName { get; set; }
     }
 ```
-The query will return ship data in a new `ShipDto`:
+The query will return ship data in a `ShipDto`:
 ```c#
     public class ShipDto
     {
