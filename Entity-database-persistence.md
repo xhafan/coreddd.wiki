@@ -1,7 +1,19 @@
-To persist an entity, for example a `Policy` entity (insurance domain):
+To persist an entity, for example a `Ship` entity:
 ```c#
-    public class Policy : Entity, IAggregateRoot
+    public class Ship : Entity, IAggregateRoot
     {
+        protected Ship() { } // parameterless constructor needed by nhibernate 
+                             // to be able to instantiate the entity when loaded from database
+
+        public Ship(string name, decimal tonnage)
+        {
+            Name = name;
+            Tonnage = tonnage;
+        }
+
+        public virtual string Name { get; protected set; } // virtual modifier needed by nhibernate 
+                                                           // - https://stackoverflow.com/a/848116/379279
+        public virtual decimal Tonnage { get; protected set; } // protected modifier needed by nhibernate 
     }
 ```
 into a database, follow these steps:
@@ -19,7 +31,7 @@ into a database, follow these steps:
 
         protected override Assembly[] GetAssembliesToMap()
         {
-            return new[] {typeof(Policy).Assembly};
+            return new[] {typeof(Ship).Assembly};
         }
     }
 ```
