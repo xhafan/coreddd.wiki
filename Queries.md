@@ -77,4 +77,4 @@ Execute the query using the following code:
                 }
             }
 ```
-The code sample above is available [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleConsoleApp/Samples/Query) as .NET Core console app.
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QuerySample.cs) as .NET Core console app.
