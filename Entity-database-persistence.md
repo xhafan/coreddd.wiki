@@ -119,7 +119,7 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
         }
 ```
 
-You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL. This sample uses NHibernate `SchemaExport` feature which is able to generate SQL create database script from the domain entities code  and execute it against the database.
+You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL. This code sample uses NHibernate `SchemaExport` feature which is able to generate SQL create database script from the domain entities code  and execute it against the database.
 
 6. Persist a `Ship` entity using the following code:
 
