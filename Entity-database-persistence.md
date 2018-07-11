@@ -121,25 +121,23 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
 
 You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL.
 
-6. Persist a `Policy` entity using the following code:
+6. Persist a `Ship` entity using the following code:
 
 ```c#
-            var nhibernateConfigurator = new CoreDddSampleNhibernateConfigurator();
-            _CreateDatabase(nhibernateConfigurator);
-
-            using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
+           using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
             {
                 unitOfWork.BeginTransaction();
 
-                var policyRepository = new NhibernateRepository<Policy>(unitOfWork);
+                var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
 
                 try
                 {
-                    var policy = new Policy();
-
-                    policyRepository.Save(policy);
+                    var ship = new Ship("ship name", tonnage: 10m);
+                    await shipRepository.SaveAsync(ship);
 
                     unitOfWork.Commit();
+
+                    Console.WriteLine("Ship entity was persisted.");
                 }
                 catch
                 {
