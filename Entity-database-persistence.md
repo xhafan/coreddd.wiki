@@ -112,7 +112,7 @@ In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Ou
                     execute: true,
                     justDrop: false,
                     connection: connection,
-                    exportOutput: Console.Out
+                    exportOutput: null
                 );
             }
 ```
