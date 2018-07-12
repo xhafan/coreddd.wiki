@@ -140,9 +140,9 @@ To start using QueryExecutor with IoC container, first register components into 
 ```
 And then resolve `IQueryExecutor` and execute the query:
 ```c#
-                    var queryExecutor = ioCContainer.Resolve<IQueryExecutor>();
-                    var getShipByNameQuery = new GetShipsByNameQuery { ShipName = "lady" };
-                    var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
+    var queryExecutor = ioCContainer.Resolve<IQueryExecutor>();
+    var getShipByNameQuery = new GetShipsByNameQuery { ShipName = "lady" };
+    var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
 ```
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs) as .NET Core console app.
