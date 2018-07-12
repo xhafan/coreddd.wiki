@@ -112,7 +112,7 @@ Another way how to execute a query is to use CoreDdd [QueryExecutor](https://git
 ```
 The code above uses `FakeQueryHandlerFactory` which is a query handler abstract factory implementation, which creates an instance of `GetShipsByNameQueryHandler` based on the `GetShipsByNameQuery` type. 
 
-The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithQueryExecutorSample.cs) as .NET Core console app.
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithQueryExecutorSample.cs).
 
 QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute queries. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeQueryHandlerFactory` is needed. 
 
@@ -145,4 +145,4 @@ And then resolve `IQueryExecutor` and execute the query:
     var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
 ```
 
-The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs) as .NET Core console app.
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs).
