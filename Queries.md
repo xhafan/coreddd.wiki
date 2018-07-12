@@ -114,4 +114,35 @@ The code above uses `FakeQueryHandlerFactory` which is a query handler abstract 
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithQueryExecutorSample.cs) as .NET Core console app.
 
-QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute queries. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeQueryHandlerFactory` is needed.
+QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute queries. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeQueryHandlerFactory` is needed. 
+
+To start using QueryExecutor with IoC container, first register components into the IoC container, Castle Windsor example:
+```c#
+            var ioCContainer = new WindsorContainer();
+            ioCContainer.AddFacility<TypedFactoryFacility>();
+
+            ioCContainer.Register(
+                Component.For<IQueryHandlerFactory>().AsFactory(),
+                Component.For<IQueryExecutor>() // register query executor
+                    .ImplementedBy<QueryExecutor>()
+                    .LifeStyle.Transient,
+                Classes
+                    .FromAssemblyContaining<GetShipsByNameQuery>() // register all query handlers in this assembly
+                    .BasedOn(typeof(IQueryHandler<>))
+                    .WithService.FirstInterface()
+                    .Configure(x => x.LifestyleTransient()),
+                Component.For<INhibernateConfigurator>() // register nhibernate configurator
+                    .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
+                    .LifeStyle.Singleton,
+                Component.For<NhibernateUnitOfWork>() // register nhibernate unit of work
+                    .LifeStyle.PerThread
+            );
+```
+And then resolve `IQueryExecutor` and execute the query:
+```c#
+                    var queryExecutor = ioCContainer.Resolve<IQueryExecutor>();
+                    var getShipByNameQuery = new GetShipsByNameQuery { ShipName = "lady" };
+                    var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
+```
+
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs) as .NET Core console app.
