@@ -113,3 +113,5 @@ Another way how to execute a query is to use CoreDdd [QueryExecutor](https://git
 The code above uses `FakeQueryHandlerFactory` which is a query handler abstract factory implementation, which creates an instance of `GetShipsByNameQueryHandler` based on the `GetShipsByNameQuery` type. 
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithQueryExecutorSample.cs) as .NET Core console app.
+
+QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute queries, example:
