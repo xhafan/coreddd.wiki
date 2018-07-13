@@ -1,4 +1,4 @@
 * [[Home]]
-* [[Entity-database-persistence]]
+* [[Entity database persistence]]
 * [[Queries]]
 * [[Commands]]
