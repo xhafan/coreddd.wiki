@@ -1,1 +1,1 @@
-(about commands)
+A code modifying an application state should be ideally expressed as a domain entity code. Domain entity methods should express a domain behaviour.
