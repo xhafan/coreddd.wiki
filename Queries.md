@@ -82,33 +82,9 @@ The code sample above is available [here](https://github.com/xhafan/coreddd-samp
 Another way how to execute a query is to use CoreDdd [QueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/QueryExecutor.cs). Instead of instantiating and executing the query handler directly, QueryExecutor can be used to instantiate and execute the query handler based on the query type:
 
 ```c#
-            using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
-            {
-                unitOfWork.BeginTransaction();
-
-                var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
-                var queryExecutor = new QueryExecutor(new FakeQueryHandlerFactory(unitOfWork));
-
-                try
-                {
-                    var ship = new Ship("lady starlight", tonnage: 10m);
-                    await shipRepository.SaveAsync(ship);
-
-                    unitOfWork.Flush();
-
-                    var getShipByNameQuery = new GetShipsByNameQuery {ShipName = "lady"};
-                    var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
-
-                    Console.WriteLine($"Ship by name query was executed by query executor. Number of ships queried: {shipDtos.Count()}");
-
-                    unitOfWork.Commit();
-                }
-                catch
-                {
-                    unitOfWork.Rollback();
-                    throw;
-                }
-            }
+    var queryExecutor = new QueryExecutor(new FakeQueryHandlerFactory(unitOfWork));
+    var getShipByNameQuery = new GetShipsByNameQuery {ShipName = "lady"};
+    var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
 ```
 The code above uses `FakeQueryHandlerFactory` which is a query handler abstract factory implementation, which creates an instance of `GetShipsByNameQueryHandler` based on the `GetShipsByNameQuery` type. 
 
