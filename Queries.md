@@ -118,11 +118,10 @@ QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](http
 
 To start using QueryExecutor with IoC container, first register components into the IoC container, Castle Windsor example:
 ```c#
-            var ioCContainer = new WindsorContainer();
             ioCContainer.AddFacility<TypedFactoryFacility>();
 
             ioCContainer.Register(
-                Component.For<IQueryHandlerFactory>().AsFactory(),
+                Component.For<IQueryHandlerFactory>().AsFactory(), // register query handler factory (no real factory implementation needed :)
                 Component.For<IQueryExecutor>() // register query executor
                     .ImplementedBy<QueryExecutor>()
                     .LifeStyle.Transient,
