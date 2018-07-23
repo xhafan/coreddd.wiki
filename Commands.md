@@ -71,3 +71,57 @@ Another way how to execute a command is to use CoreDdd [CommandExecutor](https:/
 The code above uses `FakeCommandHandlerFactory` which is a command handler abstract factory implementation, which creates an instance of `CreateNewShipCommandHandler` based on the `CreateNewShipCommand` type.
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithCommandExecutorSample.cs).
+
+CommandExecutor is not supposed to be used directly, instead [ICommandExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/ICommandExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute commands. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeCommandHandlerFactory` is needed. 
+
+To start using CommandExecutor with IoC container, add the IoC container into the project (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) and register the components into the IoC container, Castle Windsor example:
+```c#
+            ioCContainer.AddFacility<TypedFactoryFacility>();
+
+            ioCContainer.Register(
+                Component.For<ICommandHandlerFactory>().AsFactory(), // register command handler factory (no real factory implementation needed :)
+                Component.For<ICommandExecutor>() // register command executor
+                    .ImplementedBy<CommandExecutor>()
+                    .LifeStyle.Transient,
+                Classes
+                    .FromAssemblyContaining<CreateNewShipCommand>() // register all command handlers in this assembly
+                    .BasedOn(typeof(ICommandHandler<>))
+                    .WithService.FirstInterface()
+                    .Configure(x => x.LifestyleTransient()),
+                Component.For<INhibernateConfigurator>() // register nhibernate configurator
+                    .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
+                    .LifeStyle.Singleton,
+                Component.For<NhibernateUnitOfWork>() // register nhibernate unit of work
+                    .LifeStyle.PerThread,
+                Component.For(typeof(IRepository<>)) // register repositories
+                    .ImplementedBy(typeof(NhibernateRepository<>))
+                    .LifeStyle.Transient
+```
+And then resolve `ICommandExecutor` and execute the query:
+```c#
+    var commandExecutor = ioCContainer.Resolve<ICommandExecutor>();
+    var createNewShipCommand = new CreateNewShipCommand { ShipName = "lady", Tonnage = 10m };
+    await commandExecutor.ExecuteAsync(createNewShipCommand);
+```
+
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerSample.cs).
+
+Now getting to a real life usage example. In the real life, an application component will get `ICommandExecutor` injected into a constructor by IoC container:
+```c#
+    public class ShipService
+    {
+        private readonly IQueryExecutor _queryExecutor;
+
+        public ShipService(IQueryExecutor queryExecutor)
+        {
+            _queryExecutor = queryExecutor;
+        }
+
+        public async Task<IEnumerable<ShipDto>> GetShipsByNameAsync(string shipName)
+        {
+            var getShipByNameQuery = new GetShipsByNameQuery { ShipName = shipName };
+            return await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
+        }
+    }
+```
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerAndQueryExecutorDependencyInjectionSample.cs#L38).
