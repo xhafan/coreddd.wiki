@@ -30,3 +30,33 @@ Add a new command handler:
         }
     }
 ```
+Execute the command using the following code:
+```c#
+    using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
+    {
+        unitOfWork.BeginTransaction();
+
+        var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
+                
+        try
+        {
+            var createNewShipCommand = new CreateNewShipCommand {ShipName = "lady", Tonnage = 10m };
+            var createNewShipCommandHandler = new CreateNewShipCommandHandler(shipRepository);
+
+            var generatedShipId = 0;
+            createNewShipCommandHandler.CommandExecuted += args => generatedShipId = (int) args.Args;
+
+            await createNewShipCommandHandler.ExecuteAsync(createNewShipCommand);
+
+            Console.WriteLine($"Create new ship command was executed. Generated ship id: {generatedShipId}");
+
+            unitOfWork.Commit();
+        }
+        catch
+        {
+            unitOfWork.Rollback();
+            throw;
+        }
+    }
+```
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandSample.cs) as .NET Core console app.
