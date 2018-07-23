@@ -110,18 +110,24 @@ Now getting to a real life usage example. In the real life, an application compo
 ```c#
     public class ShipService
     {
-        private readonly IQueryExecutor _queryExecutor;
+        private readonly ICommandExecutor _commandExecutor;
 
-        public ShipService(IQueryExecutor queryExecutor)
+        public ShipService(ICommandExecutor commandExecutor)
         {
-            _queryExecutor = queryExecutor;
+            _commandExecutor = commandExecutor;
         }
 
-        public async Task<IEnumerable<ShipDto>> GetShipsByNameAsync(string shipName)
+        public async Task<int> CreateNewShipAsync(string shipName, decimal tonnage)
         {
-            var getShipByNameQuery = new GetShipsByNameQuery { ShipName = shipName };
-            return await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
+            var createNewShipCommand = new CreateNewShipCommand {ShipName = shipName, Tonnage = tonnage};
+
+            var generatedShipId = 0;
+            _commandExecutor.CommandExecuted += args => generatedShipId = (int)args.Args;
+
+            await _commandExecutor.ExecuteAsync(createNewShipCommand);
+
+            return generatedShipId;
         }
     }
 ```
-The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerAndQueryExecutorDependencyInjectionSample.cs#L38).
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerAndCommandExecutorDependencyInjectionSample.cs#L29).
