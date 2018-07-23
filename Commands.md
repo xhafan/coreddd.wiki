@@ -1,1 +1,3 @@
-A code modifying an application state should be ideally expressed as a domain entity code. Domain entity methods should express a domain behaviour.
+CoreDdd encourages [CQRS](https://martinfowler.com/bliki/CQRS.html) and application requests modifying an application state to be explicitly implemented as a commands and a command handlers. A command handler should be simple, and merely instantiate an [aggregate root](https://stackoverflow.com/questions/1958621/whats-an-aggregate-root) domain entity, and call a respective domain behaviour method on it.
+
+A CoreDdd command implements [ICommand](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/ICommand.cs) interface, and a command handler implements [ICommandHandler&lt;TCommand&gt;](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/ICommandHandler.cs) interface.
