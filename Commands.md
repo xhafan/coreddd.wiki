@@ -132,7 +132,7 @@ Now getting to a real life usage example. In the real life, an application compo
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerAndCommandExecutorDependencyInjectionSample.cs#L29).
 
-All code samples above execute [CreateNewShipCommandHandler](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommandHandler.cs) which creates a new aggregate root domain entity `Ship`. Let's see how to execute a domain behaviour on an existing persisted entity. Add a new command _update ship data command_:
+All code samples above execute [CreateNewShipCommandHandler](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommandHandler.cs) which creates a new aggregate root domain entity `Ship`. Let's see how to execute a domain behaviour on an existing persisted aggregate root domain entity. Add a new command _update ship data command_:
 ```c#
     public class UpdateShipDataCommand : ICommand
     {
