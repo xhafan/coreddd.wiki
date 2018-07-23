@@ -131,3 +131,56 @@ Now getting to a real life usage example. In the real life, an application compo
     }
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerAndCommandExecutorDependencyInjectionSample.cs#L29).
+
+All code samples above execute [CreateNewShipCommandHandler](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommandHandler.cs) which creates a new aggregate root domain entity `Ship`. Let's see how to execute a domain behaviour on an existing persisted entity. Add a new command _update ship data command_:
+```c#
+    public class UpdateShipDataCommand : ICommand
+    {
+        public int ShipId { get; set; }
+        public string ShipName { get; set; }
+        public decimal Tonnage { get; set; }
+    }
+```
+Add a command handler:
+```c#
+    public class UpdateShipDataCommandHandler : BaseCommandHandler<UpdateShipDataCommand>
+    {
+        private readonly IRepository<Ship> _shipRepository;
+
+        public UpdateShipDataCommandHandler(IRepository<Ship> shipRepository)
+        {
+            _shipRepository = shipRepository;
+        }
+
+        public override async Task ExecuteAsync(UpdateShipDataCommand command)
+        {
+            var ship = await _shipRepository.GetAsync(command.ShipId);
+
+            ship.UpdateData(command.ShipName, command.Tonnage);
+        }
+    }
+```
+And here's a `ShipService` code to execute it:
+```c#
+    public class ShipService
+    {
+        private readonly ICommandExecutor _commandExecutor;
+
+        public ShipService(ICommandExecutor commandExecutor)
+        {
+            _commandExecutor = commandExecutor;
+        }
+
+        public async Task UpdateShipData(int shipId, string shipName, decimal tonnage)
+        {
+            var updateShipDataCommand = new UpdateShipDataCommand
+            {
+                ShipId = shipId,
+                ShipName = shipName,
+                Tonnage = tonnage
+            };
+            await _commandExecutor.ExecuteAsync(updateShipDataCommand);
+        }
+    }
+```
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithDomainBehaviourExecutedOnExistingAggregateRootEntitySample.cs#L34).
