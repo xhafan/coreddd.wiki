@@ -79,7 +79,7 @@ Execute the query using the following code:
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QuerySample.cs) as .NET Core console app.
 
-Another way how to execute a query is to use CoreDdd [QueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/QueryExecutor.cs). Instead of instantiating and executing the query handler directly, QueryExecutor can be used to instantiate and execute the query handler based on the query type:
+Another way how to execute a query is to use CoreDdd [QueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/QueryExecutor.cs). Instead of instantiating and executing the query handler directly, `QueryExecutor` can be used to instantiate and execute the query handler based on the query type:
 
 ```c#
     var queryExecutor = new QueryExecutor(new FakeQueryHandlerFactory(unitOfWork));
