@@ -60,3 +60,14 @@ Execute the command using the following code:
     }
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandSample.cs) as .NET Core console app.
+
+Another way how to execute a command is to use CoreDdd [CommandExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/CommandExecutor.cs). Instead of instantiating and executing the command handler directly, `CommandExecutor` can be used to instantiate and execute the command handler based on the command type:
+
+```c#
+    var commandExecutor = new CommandExecutor(new FakeCommandHandlerFactory(unitOfWork));
+    var createNewShipCommand = new CreateNewShipCommand {ShipName = "lady", Tonnage = 10m };
+    await commandExecutor.ExecuteAsync(createNewShipCommand);
+```
+The code above uses `FakeCommandHandlerFactory` which is a command handler abstract factory implementation, which creates an instance of `CreateNewShipCommandHandler` based on the `CreateNewShipCommand` type.
+
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithCommandExecutorSample.cs).
