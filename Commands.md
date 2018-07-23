@@ -97,7 +97,7 @@ To start using CommandExecutor with IoC container, add an IoC container into the
                     .ImplementedBy(typeof(NhibernateRepository<>))
                     .LifeStyle.Transient
 ```
-And then resolve `ICommandExecutor` and execute the query:
+And then resolve `ICommandExecutor` and execute the command:
 ```c#
     var commandExecutor = ioCContainer.Resolve<ICommandExecutor>();
     var createNewShipCommand = new CreateNewShipCommand { ShipName = "lady", Tonnage = 10m };
