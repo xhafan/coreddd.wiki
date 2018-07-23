@@ -74,7 +74,7 @@ The code sample above is available [here](https://github.com/xhafan/coreddd-samp
 
 CommandExecutor is not supposed to be used directly, instead [ICommandExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/ICommandExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute commands. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeCommandHandlerFactory` is needed. 
 
-To start using CommandExecutor with IoC container, add the IoC container into the project (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) and register the components into the IoC container, Castle Windsor example:
+To start using CommandExecutor with IoC container, add an IoC container into the project (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) and register the components into the IoC container, Castle Windsor example:
 ```c#
             ioCContainer.AddFacility<TypedFactoryFacility>();
 
