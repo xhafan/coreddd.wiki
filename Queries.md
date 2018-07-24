@@ -124,6 +124,7 @@ And then resolve `IQueryExecutor` and execute the query:
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs).
 
+### Query executor dependency injection
 Now getting to a real life usage example. In the real life, an application component (`ShipService`) will get `IQueryExecutor` injected into a constructor by IoC container:
 ```c#
     public class ShipService
