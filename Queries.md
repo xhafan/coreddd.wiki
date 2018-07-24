@@ -79,6 +79,7 @@ Execute the query using the following code:
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QuerySample.cs) as .NET Core console app.
 
+### Query executor
 Another way how to execute a query is to use CoreDdd [QueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/QueryExecutor.cs). Instead of instantiating and executing the query handler directly, `QueryExecutor` can be used to instantiate and execute the query handler based on the query type:
 
 ```c#
@@ -90,6 +91,7 @@ The code above uses `FakeQueryHandlerFactory` which is a query handler abstract 
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithQueryExecutorSample.cs).
 
+### Query executor with IoC container
 QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Queries/IQueryExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute queries. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeQueryHandlerFactory` is needed. 
 
 To start using QueryExecutor with IoC container, add an IoC container into the project (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) and register the components into the IoC container, Castle Windsor example:
