@@ -141,3 +141,20 @@ Now getting to a real life usage example. In the real life, an application compo
     }
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerAndQueryExecutorDependencyInjectionSample.cs#L38).
+
+### NHibernate future queries
+NHibernate supports [future queries](https://ayende.com/blog/3979/nhibernate-futures). It basically allows to batch multiple queries into a single database round trip. CoreDdd supports future queries (when the query handler derives from `BaseQueryOverHandler`), but one needs to pay special attention to make sure multiple queries are sent to the database over a single round trip. First, all queries except the last one have to be executed non-asynchronously, and second the results must not be enumerated before the last query is executed. Only the last query can be executed asynchronously, in which case it will trigger all queries to be sent to the database in a single round trip, or, when the last query is not executed asynchronously, the first enumeration of any query result will trigger all queries to be sent to the database in a single round trip. Example:
+
+```c#
+            var getShipByNameOneQuery = new GetShipsByNameQuery { ShipName = shipNameOne };
+            var shipsByNameOne = _queryExecutor.Execute<GetShipsByNameQuery, ShipDto>(getShipByNameOneQuery);
+
+            // At this point, getShipByNameOneQuery have not been sent to the DB. 
+            // The query would be sent to the DB only when the result (shipsByNameOne) is enumerated.
+
+            var getShipByNameTwoQuery = new GetShipsByNameQuery { ShipName = shipNameTwo };
+            var shipsByNameTwo = await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameTwoQuery);
+
+            // getShipByNameTwoQuery async execution was awaited, which sent both queries to the DB in the single round trip.
+```
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/ShipService.cs#L24).
