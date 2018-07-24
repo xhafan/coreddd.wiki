@@ -1,1 +1,5 @@
-(DDD sample)
+Let's see how to model simplified cargo insurance policy management system using CoreDdd. The insured cargo will be carried on ships and trucks, and there can be many ships and trucks insured within one policy. There will be following aggregate root domain entities (=aggregate roots):
+* [Policy](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/Policy.cs) - representing an insurance policy. One policy can have many policy items, where a [policy item](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/PolicyItem.cs) can represent a [ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/Ship.cs) ([ShipPolicyItem](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/ShipPolicyItem.cs)) or a [truck](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/Truck.cs) ([TruckPolicyItem](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/TruckPolicyItem.cs))
+* PolicyHolder - representing policy holder
+* Ship - representing a ship
+* Truck - representing a truck
