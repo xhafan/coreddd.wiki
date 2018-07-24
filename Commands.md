@@ -61,6 +61,7 @@ Execute the command using the following code:
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandSample.cs) as .NET Core console app.
 
+### Command executor
 Another way how to execute a command is to use CoreDdd [CommandExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/CommandExecutor.cs). Instead of instantiating and executing the command handler directly, `CommandExecutor` can be used to instantiate and execute the command handler based on the command type:
 
 ```c#
@@ -72,6 +73,7 @@ The code above uses `FakeCommandHandlerFactory` which is a command handler abstr
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithCommandExecutorSample.cs).
 
+### Command executor with IoC container
 CommandExecutor is not supposed to be used directly, instead [ICommandExecutor](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Commands/ICommandExecutor.cs) interface should be used together with an [IoC container](https://github.com/castleproject/Windsor/blob/master/docs/ioc.md#inversion-of-control-container) to execute commands. Most IoC containers (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) are able to provide abstract factory implementation out of the box, so no manual implementation like `FakeCommandHandlerFactory` is needed. 
 
 To start using CommandExecutor with IoC container, add an IoC container into the project (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) and register the components into the IoC container, Castle Windsor example:
@@ -106,6 +108,7 @@ And then resolve `ICommandExecutor` and execute the command:
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerSample.cs).
 
+### Command executor dependency injection
 Now getting to a real life usage example. In the real life, an application component will get `ICommandExecutor` injected into a constructor by IoC container:
 ```c#
     public class ShipService
@@ -132,6 +135,7 @@ Now getting to a real life usage example. In the real life, an application compo
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerAndCommandExecutorDependencyInjectionSample.cs#L29).
 
+### Domain behaviour on existing aggregate root domain entity
 All code samples above execute [CreateNewShipCommandHandler](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommandHandler.cs) which creates a new aggregate root domain entity `Ship`. Let's see how to execute a domain behaviour on an existing persisted aggregate root domain entity. Add a new command _update ship data command_:
 ```c#
     public class UpdateShipDataCommand : ICommand
