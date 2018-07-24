@@ -50,11 +50,11 @@ Execute the command using the following code:
 
             Console.WriteLine($"Create new ship command was executed. Generated ship id: {generatedShipId}");
 
-            unitOfWork.Commit();
+            await unitOfWork.CommitAsync();
         }
         catch
         {
-            unitOfWork.Rollback();
+            await unitOfWork.RollbackAsync();
             throw;
         }
     }
