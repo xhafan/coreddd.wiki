@@ -13,13 +13,15 @@ There will be following non-aggregate root domain entities (=entities):
 The policy will have a collection of policy items. `CargoPolicyItem` will be derived from `PolicyItem`, and `ShipCargoPolicyItem` and `TruckCargoPolicyItem` will be derived from `CargoPolicyItem`. This model will allow `Policy` to support not just a cargo insurance business, but other types of insurance businesses as well, for instance a car or a van insurance support could be added by deriving `VehiclePolicyItem` from `PolicyItem`, and deriving `CarPolicyItem` and `VanPolicyItem` from `VehiclePolicyItem`.
 
 There will be several commands to manage the system:
-* [CreateNewShipCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommand.cs) - creates a new ship
+* [CreateNewShipCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommandHandler.cs) - creates a new ship
 * CreateNewTruckCommand - creates a new truck
-* [CreateNewPolicyHolderCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/CreateNewPolicyHolderCommand.cs) - creates a new policy holder
-* [CreateNewPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/CreateNewPolicyCommand.cs) - creates a new policy
-* [AddShipToPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/AddShipToPolicyCommand.cs) - adds a ship to a policy
+* [CreateNewPolicyHolderCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/CreateNewPolicyHolderCommandHandler.cs) - creates a new policy holder
+* [CreateNewPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/CreateNewPolicyCommandHandler.cs) - creates a new policy
+* [AddShipToPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/AddShipToPolicyCommandHandler.cs) - adds a ship to a policy
 * AddTruckToPolicyCommand - adds a truck to a policy
 
-The hypothetical application would have several screens to create ships, trucks and policy holders, sending respective commands, and a screen to create a policy, and screens to add ships and trucks to the policy, again sending respective commands. These screens will be populated by data queried over persisted entities - ships, trucks, policy holders and policies.
+The hypothetical application would have several screens to create ships, trucks and policy holders, sending respective commands, and a screen to create a policy, and screens to add ships and trucks to the policy, again sending respective commands. These screens will be populated by data queried over persisted entities - ships, trucks, policy holders and policies. There might be following queries:
+* [GetPoliciesByTermsQuery](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/GetPoliciesByTermsQueryHandler.cs) - search policies by terms
+* [GetShipCargoPolicyItemsByShipNameQuery](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/GetShipCargoPolicyItemsByShipNameQueryHandler.cs) - search for ships with a cargo insured by an existing policy
 
 The DDD code sample is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/ComplexDddSample.cs). It uses couple of service classes ([ShipService](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/ShipService.cs), [PolicyHolderService](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/PolicyHolderService.cs), [PolicyService](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/PolicyService.cs)) to manage ships, policy holders and policies - in a real web app these services might be controllers.
