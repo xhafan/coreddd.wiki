@@ -10,4 +10,6 @@ There will be following non-aggregate root domain entities (=entities):
 * [ShipPolicyItem](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/ShipPolicyItem.cs) - representing an insured cargo carried on a particular ship
 * [TruckPolicyItem](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/TruckPolicyItem.cs) - representing an insured cargo carried on a particular truck
 
-The policy will have a collection of policy items. `CargoPolicyItem` will be derived from `PolicyItem`, and `ShipPolicyItem` and `TruckPolicyItem` will be derived from `CargoPolicyItem`. This model will allow `Policy` to support not just a cargo insurance business, but other types of insurance businesses as well, for instance car or van insurance support could be added by deriving `VehiclePolicyItem` from `PolicyItem`, and deriving `CarPolicyItem` and `VanPolicyItem` from `VehiclePolicyItem`.
+The policy will have a collection of policy items. `CargoPolicyItem` will be derived from `PolicyItem`, and `ShipPolicyItem` and `TruckPolicyItem` will be derived from `CargoPolicyItem`. This model will allow `Policy` to support not just a cargo insurance business, but other types of insurance businesses as well, for instance a car or a van insurance support could be added by deriving `VehiclePolicyItem` from `PolicyItem`, and deriving `CarPolicyItem` and `VanPolicyItem` from `VehiclePolicyItem`.
+
+
