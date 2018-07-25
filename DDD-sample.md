@@ -15,7 +15,7 @@ The policy will have a collection of policy items. `CargoPolicyItem` will be der
 There will be several commands to manage the system:
 * [CreateNewShipCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CreateNewShipCommand.cs) - creates a new ship
 * CreateNewTruckCommand - creates a new truck
-* [CreateNewPolicyHolderCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/ComplexDdd/CreateNewPolicyHolderCommand.cs) - creates a new policy holder
-* [CreateNewPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/ComplexDdd/CreateNewPolicyCommand.cs) - creates a new policy
-* [AddShipToPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/ComplexDdd/AddShipToPolicyCommand.cs) - adds a ship to a policy
+* [CreateNewPolicyHolderCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/CreateNewPolicyHolderCommand.cs) - creates a new policy holder
+* [CreateNewPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/CreateNewPolicyCommand.cs) - creates a new policy
+* [AddShipToPolicyCommand](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Ddd/AddShipToPolicyCommand.cs) - adds a ship to a policy
 * AddTruckToPolicyCommand - adds a truck to a policy
