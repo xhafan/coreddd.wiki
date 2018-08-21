@@ -4,6 +4,7 @@ CoreDdd is a set of open-source .NET libraries helping with [DDD](https://stacko
 
 There are following CoreDdd libraries available on nuget:  
 https://www.nuget.org/packages/CoreDdd  
+https://www.nuget.org/packages/CoreDdd.AspNetCore  
 https://www.nuget.org/packages/CoreDdd.Nhibernate  
 https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Castle  
 https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Ninject  
