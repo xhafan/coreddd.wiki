@@ -4,16 +4,17 @@ CoreDdd is a set of open-source .NET libraries helping with [DDD](https://stacko
 
 There are following CoreDdd libraries available on nuget:  
 https://www.nuget.org/packages/CoreDdd  
-https://www.nuget.org/packages/CoreDdd.AspNetCore  
 https://www.nuget.org/packages/CoreDdd.Nhibernate  
+https://www.nuget.org/packages/CoreDdd.AspNetCore  
+https://www.nuget.org/packages/CoreDdd.AspNet  
+https://www.nuget.org/packages/CoreUtils  
+https://www.nuget.org/packages/CoreIoC  
+https://www.nuget.org/packages/CoreIoC.Castle  
+https://www.nuget.org/packages/CoreIoC.Ninject  
 https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Castle  
 https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Ninject  
 https://www.nuget.org/packages/CoreDdd.Register.Castle  
 https://www.nuget.org/packages/CoreDdd.Register.Ninject  
-https://www.nuget.org/packages/CoreIoC  
-https://www.nuget.org/packages/CoreIoC.Castle  
-https://www.nuget.org/packages/CoreIoC.Ninject  
-https://www.nuget.org/packages/CoreUtils  
 
 To start using CoreDdd on your project, add [CoreDdd](https://www.nuget.org/packages/CoreDdd) package into your project, and create a domain entity derived from [Entity](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Domain/Entity.cs) and implementing [IAggregateRoot](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd/Domain/IAggregateRoot.cs) interface, example:
 ```c#
