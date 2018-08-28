@@ -5,7 +5,7 @@ When executing a domain behaviour on an aggregate root domain entity inside a da
 * handling the domain events after the transaction
 
 ### Handling the domain events within the transaction
-The domain events handlers are executed immediately when the domain event is raised. The domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is running as a part of the database transaction. Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the messages will handle the message possibly in a different process or machine. 
+The domain events handlers are executed immediately when the domain event is raised. The domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is running as a part of the database transaction. Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the messages will handle the message possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`), and the messages will not be published in the case the database transaction failure.
 
 Example of raising `ShipCargoPolicyItemAddedDomainEvent`:
 
