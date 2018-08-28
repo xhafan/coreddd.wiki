@@ -1,6 +1,18 @@
 **Work in progress**
 
-When executing a domain behaviour on an aggregate root domain entity inside a database transaction, it is always a good idea to keep the transaction small and short. Some processing does not have to be necessarily part of the transaction, and can be done later (e.g. audit, sending email, subsequent domain processing, etc). CoreDdd supports [domain events](http://codebetter.com/gregyoung/2010/04/11/what-is-a-domain-event) to defer some processing to a later time. The domain event is raised from a domain method on a domain entity, and announces that some domain activity has happened. Example of raising a domain event from a domain code (raising a domain event `ShipCargoPolicyItemAddedDomainEvent`):
+When executing a domain behaviour on an aggregate root domain entity inside a database transaction, it is always a good idea to keep the transaction small and short. Some processing does not have to be necessarily part of the database transaction, and can be done later (e.g. audit, sending email, subsequent domain processing, etc). CoreDdd supports [domain events](http://codebetter.com/gregyoung/2010/04/11/what-is-a-domain-event) to defer some processing to a later time. The domain event is raised from a domain method on a domain entity, and announces that some domain activity has happened. 
+
+CoreDdd domain event needs to implement `IDomainEvent` interface. Example of a domain event:
+
+```c#
+    public class ShipCargoPolicyItemAddedDomainEvent : IDomainEvent
+    {
+        public int PolicyId { get; set; }
+        public int ShipId { get; set; }
+    }
+```
+
+Example of raising a domain event from a domain code (raising a domain event `ShipCargoPolicyItemAddedDomainEvent`):
 
 ```c#
     public class Policy : Entity, IAggregateRoot
@@ -20,36 +32,17 @@ When executing a domain behaviour on an aggregate root domain entity inside a da
         ...
     }
 ```
-
-
-
 CoreDdd supports two ways of domain event handling:
-* handling the domain events within the transaction 
-* handling the domain events after the transaction
+* immediate handling of the domain events when raised
+* delayed handling of the domain events
 
-### Handling the domain events within the transaction
-The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. The domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is running as a part of the database transaction. Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the messages will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`), and the messages will not be published in the case of the database transaction failure. In other words, the effect of the domain event handlers will be discarded when the main transaction fails.
+### Immediate handling of the domain events when raised
+The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. The domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is running as a part of the database transaction. Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the messages will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database transaction, and the messages will not be published in the case of the database transaction failure. In other words, the effect (messages published) of the domain event handlers will be discarded when the main transaction fails.
 
-To initialize the domain events to handle domain events within the transaction
-
-Example of raising `ShipCargoPolicyItemAddedDomainEvent`:
+The following code initializes the domain events for immediate handling when raised:
 
 ```c#
-    public class Policy : Entity, IAggregateRoot
-    {
-        ...
-        public virtual void AddShipCargoPolicyItem(ShipCargoPolicyItemArgs args)
-        {
-            var shipCargoPolicyItem = new ShipCargoPolicyItem(args);
-            _items.Add(shipCargoPolicyItem);
-
-            DomainEvents.RaiseEvent(new ShipCargoPolicyItemAddedDomainEvent
-            {
-                PolicyId = Id,
-                ShipId = args.Ship.Id
-            });
-        }
-        ...
-    }
+    var domainEventHandlerFactory = _ioCContainer.Resolve<IDomainEventHandlerFactory>();
+    DomainEvents.Initialize(domainEventHandlerFactory);
 ```
-
+Domain event handler factory is needed to initialize domain events. Either implement it manually, or resolve it from your favourite IoC container.
