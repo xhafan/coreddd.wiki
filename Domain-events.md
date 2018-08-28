@@ -32,6 +32,18 @@ Example of raising a domain event from a domain code (raising a domain event `Sh
         ...
     }
 ```
+The last bit is to implement a domain event handler:
+
+```c#
+    public class ShipCargoPolicyItemAddedDomainEventHandler : IDomainEventHandler<ShipCargoPolicyItemAddedDomainEvent>
+    {
+        public void Handle(ShipCargoPolicyItemAddedDomainEvent domainEvent)
+        {
+            // handle the domain event here
+        }
+    }
+```
+
 CoreDdd supports two ways of domain event handling:
 * immediate handling of the domain events when raised
 * delayed handling of the domain events
@@ -45,4 +57,6 @@ The following code initializes the domain events for immediate handling when rai
     var domainEventHandlerFactory = _ioCContainer.Resolve<IDomainEventHandlerFactory>();
     DomainEvents.Initialize(domainEventHandlerFactory);
 ```
-Domain event handler factory is needed to initialize domain events. Either implement it manually, or resolve it from your favourite IoC container.
+Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite IoC container.
+
+
