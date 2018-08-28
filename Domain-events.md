@@ -54,9 +54,30 @@ The domain events handlers are executed immediately when the domain event is rai
 The following code initializes the domain events for immediate handling when raised:
 
 ```c#
-    var domainEventHandlerFactory = _ioCContainer.Resolve<IDomainEventHandlerFactory>();
+    var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
     DomainEvents.Initialize(domainEventHandlerFactory);
 ```
-Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite IoC container.
+Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite IoC container. When resolving it from an IoC container, you need to register the domain event handlers first. Here is Castle.Windsor example:
+
+```c#
+        private void _RegisterDomainEventHandlers(WindsorContainer ioCContainer)
+        {
+            ioCContainer.Register(
+                Classes
+                    .FromAssemblyContaining<ShipCargoPolicyItemAddedDomainEvent>()
+                    .BasedOn(typeof(IDomainEventHandler<>))
+                    .WithService.FirstInterface()
+                    .Configure(x => x.LifestyleTransient()));
+        }
+```
+The factory itself needs to be registered as well, Castle.Windsor example:
+
+```c#
+            ioCContainer.AddFacility<TypedFactoryFacility>();
+            ioCContainer.Register(
+                Component.For<IDomainEventHandlerFactory>().AsFactory()
+            );
+```
+
 
 
