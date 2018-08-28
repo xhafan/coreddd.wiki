@@ -79,7 +79,7 @@ The factory itself needs to be registered as well, Castle.Windsor example:
 ```
 
 ### Delayed handling of the domain events
-The domain events handlers are not executed immediately when the domain event is raised from the domain code running in a database transaction, but are raised after the database transaction commits, by explicitly calling `DomainEvents.RaiseDelayedEvents();`. Again, a domain event handler should not do much - for instance it should not do any database activity or any long processing. Even though it is executed after the database transaction, a long running event handler would cause an overall slow handling of a web request for instance.
+The domain events handlers are not executed immediately when the domain event is raised from the domain code running in a database transaction, but are raised after the database transaction commits, by explicitly calling `DomainEvents.RaiseDelayedEvents();`. Again, a domain event handler should not do much - for instance it should not do any database activity or any long processing. Even though it is executed after the database transaction, a long running event handler would cause an overall slow web request handling for instance.
 
 The following code initializes the domain events for delayed handling:
 
@@ -87,5 +87,12 @@ The following code initializes the domain events for delayed handling:
     var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
     DomainEvents.Initialize(domainEventHandlerFactory, isDelayedDomainEventHandlingEnabled: true);
 ```
+
+### Immediate or delayed domain event handling?
+Here is a comparison of immediate and delayed domain event handling.
+
+Immediate domain event handling  
+Pros:
+* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just publishes a message over a message bus where both the database transaction and the message publishing is enlisted into the ambient transaction, they both succeed or both fail. There would not be an incorrectly published message over a message bus when the database transaction fail.
 
 
