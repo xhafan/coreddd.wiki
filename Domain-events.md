@@ -50,9 +50,9 @@ CoreDdd supports two ways of domain event handling:
 * delayed handling of the domain events
 
 ### Immediate handling of the domain events when raised
-The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. A domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is executed as a part of the database transaction. Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the messages will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database transaction, and the messages will not be published in the case of the database transaction failure.
+The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. A domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is executed as a part of the database transaction. Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the message will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database transaction, making sure messages will not be published in a case of the database transaction failure.
 
-The following code initializes the domain events for immediate handling when raised:
+The following code initializes the domain events for an immediate handling when raised:
 
 ```c#
     var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
