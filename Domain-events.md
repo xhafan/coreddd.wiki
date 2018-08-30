@@ -91,10 +91,19 @@ The following code initializes the domain events for delayed handling:
 ```
 
 ### Immediate or delayed domain event handling?
-Here is a comparison of immediate and delayed domain event handling.
+Here is a pros and cons of immediate and delayed domain event handling.
 
-Immediate domain event handling  
+**Immediate domain event handling**  
 Pros:
-* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just publishes a message over a message bus where both the database transaction and the message publishing is enlisted into the ambient transaction, they both succeed or both fail. There would not be an incorrectly published message over a message bus when the database transaction fail.
+* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just publishes a message over a message bus where both the database transaction and the message publishing are enlisted into the ambient transaction, they both succeed or both fail.
+
+Cons:  
+* domain event handler is executed as a part of the database transaction
 
 
+**Delayed domain event handling**  
+Pros:
+* domain event handlers are executed after the database transaction is committed, making the database transaction shorter
+
+Cons:  
+* if the server crashes right after the database transaction commit, the domain event handlers will not be executed
