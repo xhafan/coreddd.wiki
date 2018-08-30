@@ -88,12 +88,15 @@ The following code initializes the domain events for delayed handling:
     DomainEvents.Initialize(domainEventHandlerFactory, isDelayedDomainEventHandlingEnabled: true);
 ```
 
+### Publishing messages over a message bus from domain event handlers
+Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the message will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database transaction, making sure messages will not be published in a case of the database transaction failure.
+
 ### Immediate or delayed domain event handling?
 Here are a pros and cons of immediate and delayed domain event handling.
 
 **Immediate domain event handling**  
 Pros:
-* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just [publishes a message over a message bus](#publishing-messages-over-a-message-bus-from-domain-event-handlers) where both the database transaction and the message publishing are enlisted into the ambient transaction, they both succeed or both fail.
+* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just publishes a message over a message bus where both the database transaction and the message publishing are enlisted into the ambient transaction, they both succeed or both fail.
 
 Cons:  
 * domain event handler is executed as a part of the database transaction
@@ -104,6 +107,3 @@ Pros:
 
 Cons:  
 * if the server crashes right after the database transaction commit, the domain event handlers will not be executed
-
-### Publishing messages over a message bus from domain event handlers
-Ideally the domain event handler should just publish a message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the message will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database transaction, making sure messages will not be published in a case of the database transaction failure.
