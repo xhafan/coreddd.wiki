@@ -1,5 +1,3 @@
-**Work in progress**
-
 When executing a domain behaviour on an aggregate root domain entity inside a database transaction, it is always a good idea to keep the transaction small and short. Some processing does not have to be necessarily part of the database transaction, and can be done later (e.g. audit, sending email, subsequent domain processing, etc). CoreDdd supports [domain events](http://codebetter.com/gregyoung/2010/04/11/what-is-a-domain-event) to defer some processing to a later time. The domain event is raised from a domain method on a domain entity, and announces that some domain activity has happened. 
 
 CoreDdd domain event needs to implement `IDomainEvent` interface. Example of a domain event:
@@ -91,7 +89,7 @@ The following code initializes the domain events for delayed handling:
 ```
 
 ### Immediate or delayed domain event handling?
-Here is a pros and cons of immediate and delayed domain event handling.
+Here are a pros and cons of immediate and delayed domain event handling.
 
 **Immediate domain event handling**  
 Pros:
