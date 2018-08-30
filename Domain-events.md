@@ -93,7 +93,7 @@ Here are a pros and cons of immediate and delayed domain event handling.
 
 **Immediate domain event handling**  
 Pros:
-* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just publishes a message over a message bus where both the database transaction and the message publishing are enlisted into the ambient transaction, they both succeed or both fail.
+* when possible to use an ambient transaction (`TransactionScope`), and a domain event handler just [publishes a message over a message bus](#publishing-messages-over-a-message-bus-from-domain-event-handlers) where both the database transaction and the message publishing are enlisted into the ambient transaction, they both succeed or both fail.
 
 Cons:  
 * domain event handler is executed as a part of the database transaction
