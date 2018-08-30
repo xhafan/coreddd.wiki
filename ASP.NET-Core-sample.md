@@ -1,0 +1,5 @@
+Follow these steps to use CoreDdd in ASP.NET Core MVC application (tested with Visual Studio 2017 and .NET Core 2.1):
+
+1. Create a new ASP.NET Core MVC project.
+2. Install [CoreDdd.AspNetCore](https://www.nuget.org/packages/CoreDdd.AspNetCore/) nuget package.
+3. 
