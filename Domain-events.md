@@ -106,4 +106,4 @@ Pros:
 * domain event handlers are executed after the database transaction is committed, making the database transaction shorter
 
 Cons:  
-* if the server crashes right after the database transaction commit, the domain event handlers will not be executed
+* if a machine crashes right after the database transaction commit, the domain event handlers will not be executed
