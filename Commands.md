@@ -111,11 +111,11 @@ The code sample above is available [here](https://github.com/xhafan/coreddd-samp
 ### Command executor dependency injection
 Now getting to a real life usage example. In the real life, an application component will get `ICommandExecutor` injected into a constructor by IoC container:
 ```c#
-    public class ShipService
+    public class ShipController
     {
         private readonly ICommandExecutor _commandExecutor;
 
-        public ShipService(ICommandExecutor commandExecutor)
+        public ShipController(ICommandExecutor commandExecutor)
         {
             _commandExecutor = commandExecutor;
         }
@@ -164,13 +164,13 @@ Add a command handler:
         }
     }
 ```
-And here's a `ShipService` code to execute it:
+And here's a `ShipController` code to execute it:
 ```c#
-    public class ShipService
+    public class ShipController
     {
         private readonly ICommandExecutor _commandExecutor;
 
-        public ShipService(ICommandExecutor commandExecutor)
+        public ShipController(ICommandExecutor commandExecutor)
         {
             _commandExecutor = commandExecutor;
         }

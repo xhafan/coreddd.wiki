@@ -125,13 +125,13 @@ And then resolve `IQueryExecutor` and execute the query:
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs).
 
 ### Query executor dependency injection
-Now getting to a real life usage example. In the real life, an application component (`ShipService`) will get `IQueryExecutor` injected into a constructor by IoC container:
+Now getting to a real life usage example. In the real life, an application component (`ShipController`) will get `IQueryExecutor` injected into a constructor by IoC container:
 ```c#
-    public class ShipService
+    public class ShipController
     {
         private readonly IQueryExecutor _queryExecutor;
 
-        public ShipService(IQueryExecutor queryExecutor)
+        public ShipController(IQueryExecutor queryExecutor)
         {
             _queryExecutor = queryExecutor;
         }
@@ -160,4 +160,4 @@ NHibernate supports [future queries](https://ayende.com/blog/3979/nhibernate-fut
 
             // getShipByNameTwoQuery async execution was awaited, which sent both queries to the DB in the single round trip.
 ```
-The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/ShipService.cs#L24).
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/ShipController.cs#L24).
