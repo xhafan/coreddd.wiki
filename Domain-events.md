@@ -43,7 +43,7 @@ The last bit is to implement a domain event handler(s) (there can be multiple do
         }
     }
 ```
-.
+The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/Policy.cs#L39).
 
 CoreDdd supports two ways of domain event handling:
 * immediate handling of the domain events when raised
