@@ -49,3 +49,4 @@ Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory
 8. Add `services.AddScoped<IUnitOfWork, NhibernateUnitOfWork>();`
 9. Add `app.UseMiddleware<UnitOfWorkMicrosoftDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);` into `Startup.Configure()`
 
+After this, the web application should be able to handle each request within a database transaction. Please look at other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
