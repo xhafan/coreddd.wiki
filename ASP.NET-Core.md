@@ -3,9 +3,13 @@
 Follow these steps to use CoreDdd in ASP.NET Core MVC application (tested with Visual Studio 2017 and .NET Core 2.1):
 
 1. Create a new ASP.NET Core MVC project.
-2. Install [CoreDdd.AspNetCore](https://www.nuget.org/packages/CoreDdd.AspNetCore/) nuget package.
-3. Install [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate/) nuget package.
-4. Add a new empty NHibernate configurator class, example:
+2. Install following nuget packages into the project:
+* [CoreDdd](https://www.nuget.org/packages/CoreDdd)
+* [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate)
+* [CoreDdd.AspNetCore](https://www.nuget.org/packages/CoreDdd.AspNetCore)
+* [CoreDdd.Register.DependencyInjection](https://www.nuget.org/packages/CoreDdd.Register.DependencyInjection)
+* [CoreDdd.Nhibernate.Register.DependencyInjection](https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.DependencyInjection)
+3. Add a new empty NHibernate configurator class, example:
 
 ```c#
 using System.Reflection;
@@ -22,7 +26,7 @@ namespace CoreDddSampleAspNetCoreWebApp
     }
 }
 ```
-5. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
+4. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -44,9 +48,12 @@ namespace CoreDddSampleAspNetCoreWebApp
 ```
 Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory* to *Copy if newer*.  
 
-6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
-7. Add `services.AddSingleton<INhibernateConfigurator, CoreDddSampleNhibernateConfigurator>();` into `Startup.ConfigureServices()`
-8. Add `services.AddScoped<IUnitOfWork, NhibernateUnitOfWork>();` into `Startup.ConfigureServices()`
-9. Add `app.UseMiddleware<UnitOfWorkMicrosoftDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);` into `Startup.Configure()`
+5. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
+6. Add the following code into `Startup.ConfigureServices()` to register CoreDdd services into [Dependency Injection](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection):
+```c#
+    services.AddCoreDdd();
+    services.AddCoreDddNhibernate<CoreDddSampleNhibernateConfigurator>();
+```
+7. Add `app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);` into `Startup.Configure()` to handle each request in the ADO.NET transaction.
 
 After this, the web application should be able to handle each request within a database transaction. You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
