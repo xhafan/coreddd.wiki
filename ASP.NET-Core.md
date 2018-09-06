@@ -54,8 +54,22 @@ Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory
     services.AddCoreDdd();
     services.AddCoreDddNhibernate<CoreDddSampleNhibernateConfigurator>();
 ```
-7. Add `app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);` into `Startup.Configure()` to handle each request in the ADO.NET transaction.
+7.  Add the following code into `Startup.Configure()` to handle each request within ADO.NET transaction:
+```c#
+    app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);
+```
+If `TransactionScope` is needed, use the following code to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
+```c#
+    Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
+    {
+        // enlist custom resource manager into the transaction scope
+    };
 
+    app.UseMiddleware<TransactionScopeUnitOfWorkDependencyInjectionMiddleware>(
+        IsolationLevel.ReadCommitted, 
+        transactionScopeEnlistmentAction
+        );
+```
 The code above is available as a sample ASP.NET Core MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetCoreWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
