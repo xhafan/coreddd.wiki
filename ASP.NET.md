@@ -3,15 +3,20 @@
 Follow these steps to use CoreDdd in ASP.NET MVC application (tested with Visual Studio 2017 and .NET Framework 4.6.1):
 
 1. Create a new ASP.NET MVC project.
-2. Install [CoreDdd.AspNet](https://www.nuget.org/packages/CoreDdd.AspNet/) nuget package.
-3. Install [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate/) nuget package.
-4. Add a new empty NHibernate configurator class, example:
+2. Install following nuget packages into the project:
+* [CoreDdd](https://www.nuget.org/packages/CoreDdd)
+* [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate)
+* [CoreDdd.AspNet](https://www.nuget.org/packages/CoreDdd.AspNet)
+* [CoreDdd.Register.Castle](https://www.nuget.org/packages/CoreDdd.Register.Castle)
+* [CoreDdd.Nhibernate.Register.Castle](https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Castle)
+* [CoreDdd.AspNet.Castle](https://www.nuget.org/packages/CoreDdd.AspNet.Castle)
+3. Add a new empty NHibernate configurator class, example:
 
 ```c#
 using System.Reflection;
 using CoreDdd.Nhibernate.Configurations;
 
-namespace CoreDddSampleAspNetCoreWebApp
+namespace CoreDddSampleAspNetWebApp
 {
     public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
     {
@@ -22,14 +27,14 @@ namespace CoreDddSampleAspNetCoreWebApp
     }
 }
 ```
-5. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
+4. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
 <hibernate-configuration xmlns="urn:nhibernate-configuration-2.2">
   <session-factory>
 
-    <property name="connection.connection_string">Data Source=CoreDddSampleAspNetCoreWebApp.db</property>
+    <property name="connection.connection_string">Data Source=CoreDddSampleAspNetWebApp.db</property>
     <property name="dialect">NHibernate.Dialect.SQLiteDialect</property>
     <property name="connection.driver_class">NHibernate.Driver.SQLite20Driver</property>
     <property name="connection.release_mode">on_close</property>
@@ -44,7 +49,28 @@ namespace CoreDddSampleAspNetCoreWebApp
 ```
 Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory* to *Copy if newer*.  
 
-6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
-7. 
+5. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
+6. Add the following code into `Startup.ConfigureServices()` to register CoreDdd services into [Dependency Injection](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection):
+```c#
+    services.AddCoreDdd();
+    services.AddCoreDddNhibernate<CoreDddSampleNhibernateConfigurator>();
+```
+7.  Add the following code into `Startup.Configure()` to handle each request within ADO.NET transaction:
+```c#
+    app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);
+```
+If `TransactionScope` is needed, use the following code to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
+```c#
+    Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
+    {
+        // enlist custom resource manager into the transaction scope
+    };
 
-After this, the web application should be able to handle each request within a database transaction. You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
+    app.UseMiddleware<TransactionScopeUnitOfWorkDependencyInjectionMiddleware>(
+        IsolationLevel.ReadCommitted, 
+        transactionScopeEnlistmentAction
+        );
+```
+The code above is available as a sample ASP.NET Core MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetCoreWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
+
+You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
