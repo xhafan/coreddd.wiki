@@ -10,11 +10,6 @@ Follow these steps to use CoreDdd in ASP.NET Core MVC application (tested with V
 3. Add a new empty NHibernate configurator class, example:
 
 ```c#
-using System.Reflection;
-using CoreDdd.Nhibernate.Configurations;
-
-namespace CoreDddSampleAspNetCoreWebApp
-{
     public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
     {
         protected override Assembly[] GetAssembliesToMap()
@@ -22,7 +17,6 @@ namespace CoreDddSampleAspNetCoreWebApp
             return new Assembly[0];
         }
     }
-}
 ```
 4. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
 
