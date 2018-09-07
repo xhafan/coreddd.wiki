@@ -7,11 +7,17 @@ Follow these steps to use CoreDdd in ASP.NET MVC application (tested with Visual
 * [CoreDdd](https://www.nuget.org/packages/CoreDdd)
 * [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate)
 * [CoreDdd.AspNet](https://www.nuget.org/packages/CoreDdd.AspNet)
+3. Pick you favourite [IoC container](https://github.com/quozd/awesome-dotnet#ioc) to register CoreDdd services. CoreDdd supports [Castle Windsor](https://github.com/castleproject/Windsor) via following nuget packages:
 * [CoreDdd.Register.Castle](https://www.nuget.org/packages/CoreDdd.Register.Castle)
-* [CoreDdd.Nhibernate.Register.Castle](https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Castle)
-* [CoreDdd.AspNet.Castle](https://www.nuget.org/packages/CoreDdd.AspNet.Castle)
-3. Add a new empty NHibernate configurator class, example:
+* [CoreDdd.Nhibernate.Register.Castle](https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Castle)  
 
+And [Ninject](https://github.com/ninject/ninject) via following nuget packages:
+* [CoreDdd.Register.Ninject](https://www.nuget.org/packages/CoreDdd.Register.Ninject)
+* [CoreDdd.Nhibernate.Register.Ninject](https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Ninject)  
+
+For other IoC containers, manual registration of CoreDdd services into IoC container is needed.
+
+4. Add a new empty NHibernate configurator class, example:
 ```c#
     public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
     {
@@ -21,8 +27,7 @@ Follow these steps to use CoreDdd in ASP.NET MVC application (tested with Visual
         }
     }
 ```
-4. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
-
+5. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
 <hibernate-configuration xmlns="urn:nhibernate-configuration-2.2">
@@ -43,7 +48,7 @@ Follow these steps to use CoreDdd in ASP.NET MVC application (tested with Visual
 ```
 Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory* to *Copy if newer*.  
 
-5. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
+6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
 6. Add the following code into `Startup.ConfigureServices()` to register CoreDdd services into [Dependency Injection](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection):
 ```c#
     services.AddCoreDdd();
