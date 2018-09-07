@@ -103,6 +103,41 @@ Add the following code to `MvcApplication.Application_Start()` to initialize `Tr
     );
 ```
 
+8. Add a controller factory into the project, Castle Windsor example:
+```c#
+    public class IoCControllerFactory : DefaultControllerFactory
+    {
+        private readonly IWindsorContainer _iocContainer;
+
+        public IoCControllerFactory(IWindsorContainer iocContainer)
+        {
+            _iocContainer = iocContainer;
+        }
+
+        protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
+        {
+            if (controllerType == null)
+            {
+                return base.GetControllerInstance(requestContext, null);
+            }
+
+            var controller = (IController)_iocContainer.Resolve(controllerType);
+            return controller;
+        }
+
+        public override void ReleaseController(IController controller)
+        {
+            _iocContainer.Release(controller);
+            base.ReleaseController(controller);
+        }
+    }
+```
+And set the controller factory in `MvcApplication.Application_Start()`:
+```c#
+    ControllerBuilder.Current.SetControllerFactory(new IoCControllerFactory(iocContainer));
+```
+
+
 The code above is available as a sample ASP.NET MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
