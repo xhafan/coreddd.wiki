@@ -48,11 +48,28 @@ For other IoC containers, manual registration of CoreDdd services into IoC conta
 ```
 
 6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
-6. Add the following code into `Startup.ConfigureServices()` to register CoreDdd services into [Dependency Injection](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection):
+
+6. Add the following code into MvcApplication.Application_Start() in Global.asax.cs to register CoreDdd services:
+
+Castle Windsor IoC container:
 ```c#
-    services.AddCoreDdd();
-    services.AddCoreDddNhibernate<CoreDddSampleNhibernateConfigurator>();
+            CoreDddNhibernateInstaller.SetUnitOfWorkLifeStyle(x => x.PerWebRequest);
+
+            var windsorContainer = new WindsorContainer();
+            windsorContainer.Install(
+                FromAssembly.Containing<CoreDddInstaller>(),
+                FromAssembly.Containing<CoreDddNhibernateInstaller>()
+            );
 ```
+
+Ninject IoC container:
+```c#
+todo
+```
+
+For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registration for inspiration.
+
+
 7.  Add the following code into `Startup.Configure()` to handle each request within ADO.NET transaction:
 ```c#
     app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);
