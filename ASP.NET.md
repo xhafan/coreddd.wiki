@@ -53,12 +53,19 @@ For other IoC containers, manual registration of CoreDdd services into IoC conta
 
 Castle Windsor IoC container:
 ```c#
+            var iocContainer = new WindsorContainer();
+
             CoreDddNhibernateInstaller.SetUnitOfWorkLifeStyle(x => x.PerWebRequest);
 
-            var windsorContainer = new WindsorContainer();
-            windsorContainer.Install(
+            iocContainer.Install(
                 FromAssembly.Containing<CoreDddInstaller>(),
                 FromAssembly.Containing<CoreDddNhibernateInstaller>()
+            );
+            iocContainer.Register(
+                Component
+                    .For<INhibernateConfigurator>()
+                    .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
+                    .LifestyleSingleton()
             );
 ```
 
