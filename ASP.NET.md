@@ -49,7 +49,7 @@ For other IoC containers, manual registration of CoreDdd services into IoC conta
 
 6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
 
-6. Add the following code into MvcApplication.Application_Start() in Global.asax.cs to register CoreDdd services:
+6. Add the following code into `MvcApplication.Application_Start()` in `Global.asax.cs` to register CoreDdd services:
 
 Castle Windsor IoC container:
 ```c#
@@ -70,22 +70,32 @@ todo
 For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registration for inspiration.
 
 
-7.  Add the following code into `Startup.Configure()` to handle each request within ADO.NET transaction:
+7.  Add the following code into web.config (under system.webServer - modules) to handle each request within ADO.NET transaction:
 ```c#
-    app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);
+      <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+      <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
-If `TransactionScope` is needed, use the following code to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
+Add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:
+```c#
+    UnitOfWorkHttpModule.Initialize(iocContainer.Resolve<IUnitOfWorkFactory>());
+```
+If `TransactionScope` is needed, add the following code into web.config (under system.webServer - modules) to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
+```c#
+      <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+      <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
+```
+Add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:
 ```c#
     Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
     {
         // enlist custom resource manager into the transaction scope
     };
-
-    app.UseMiddleware<TransactionScopeUnitOfWorkDependencyInjectionMiddleware>(
-        IsolationLevel.ReadCommitted, 
-        transactionScopeEnlistmentAction
-        );
+    TransactionScopeUnitOfWorkHttpModule.Initialize(
+        iocContainer.Resolve<IUnitOfWorkFactory>(),
+        transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
+    );
 ```
+
 The code above is available as a sample ASP.NET Core MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetCoreWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
