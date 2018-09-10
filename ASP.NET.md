@@ -69,9 +69,9 @@ Castle Windsor IoC container:
             );
 ```
 
-Ninject IoC container:
+Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common), [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) and [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget packages installed:
 ```c#
-todo
+
 ```
 
 For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registration for inspiration.
