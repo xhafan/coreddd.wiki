@@ -53,24 +53,37 @@ For other IoC containers, manual registration of CoreDdd services into IoC conta
 
 Castle Windsor IoC container:
 ```c#
-            var iocContainer = new WindsorContainer();
+    var iocContainer = new WindsorContainer();
 
-            CoreDddNhibernateInstaller.SetUnitOfWorkLifeStyle(x => x.PerWebRequest);
+    CoreDddNhibernateInstaller.SetUnitOfWorkLifeStyle(x => x.PerWebRequest);
 
-            iocContainer.Install(
-                FromAssembly.Containing<CoreDddInstaller>(),
-                FromAssembly.Containing<CoreDddNhibernateInstaller>()
-            );
-            iocContainer.Register(
-                Component
-                    .For<INhibernateConfigurator>()
-                    .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
-                    .LifestyleSingleton()
-            );
+    iocContainer.Install(
+        FromAssembly.Containing<CoreDddInstaller>(),
+        FromAssembly.Containing<CoreDddNhibernateInstaller>()
+    );
+    iocContainer.Register(
+        Component
+            .For<INhibernateConfigurator>()
+            .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
+            .LifestyleSingleton()
+    );
+
 ```
 
-Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common), [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) and [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget packages installed:
+Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common), [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) nuget packages installed):
 ```c#
+    var iocContainer = new StandardKernel();
+
+    CoreDddNhibernateBindings.SetUnitOfWorkLifeStyle(x => x.InRequestScope());
+
+    iocContainer.Load(
+        typeof(CoreDddBindings).Assembly,
+        typeof(CoreDddNhibernateBindings).Assembly
+    );
+    iocContainer
+        .Bind<INhibernateConfigurator>()
+        .To<CoreDddSampleNhibernateConfigurator>()
+        .InSingletonScope();
 
 ```
 
