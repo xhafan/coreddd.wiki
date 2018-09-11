@@ -66,7 +66,13 @@ Castle Windsor IoC container:
             .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
             .LifestyleSingleton()
     );
-
+    // register controllers
+    iocContainer.Register(
+        Classes
+            .FromAssemblyContaining<HomeController>()
+            .BasedOn<ControllerBase>()
+            .Configure(x => x.LifestyleTransient())
+    );
 ```
 
 Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common), [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) nuget packages installed):
@@ -83,7 +89,13 @@ Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/pac
         .Bind<INhibernateConfigurator>()
         .To<CoreDddSampleNhibernateConfigurator>()
         .InSingletonScope();
-
+    // register controllers
+    iocContainer.Bind(x => x
+        .FromAssemblyContaining<HomeController>()
+        .SelectAllClasses()
+        .InheritedFrom<ControllerBase>()
+        .BindAllInterfaces()
+        .Configure(y => y.InTransientScope()));
 ```
 
 For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registrations for an inspiration how various CoreDdd services should be registered into an IoC container.
@@ -210,13 +222,6 @@ The code above is available as a sample ASP.NET MVC application [here](https://g
 
 Castle Windsor IoC container example:
 ```c#
-    // register controllers
-    iocContainer.Register(
-        Classes
-            .FromAssemblyContaining<HomeController>()
-            .BasedOn<ControllerBase>()
-            .Configure(x => x.LifestyleTransient())
-    );
     // register command handlers
     iocContainer.Register(
         Classes
@@ -245,13 +250,6 @@ Castle Windsor IoC container example:
 ```
 Ninject IoC container example:
 ```c#
-    // register controllers
-    iocContainer.Bind(x => x
-        .FromAssemblyContaining<HomeController>()
-        .SelectAllClasses()
-        .InheritedFrom<ControllerBase>()
-        .BindAllInterfaces()
-        .Configure(y => y.InTransientScope()));
     // register command handlers
     iocContainer.Bind(x => x
         .FromAssemblyContaining<CreateNewShipCommandHandler>()
