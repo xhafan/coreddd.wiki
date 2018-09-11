@@ -87,15 +87,17 @@ Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/pac
 
 ```
 
-For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registration for inspiration.
+For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registrations for an inspiration how various CoreDdd services should be registered into an IoC container.
 
 
-7.  Add the following code into web.config (under system.webServer - modules) to handle each request within ADO.NET transaction:
+8.  To handle each web request within ADO.NET transaction:  
+
+Add the following code into web.config (under system.webServer - modules):
 ```c#
       <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
       <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
-Add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:  
+and add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:  
 
 Castle Windsor IoC container example:
 ```c#
@@ -106,12 +108,14 @@ Ninject IoC container example:
 ```c#
     UnitOfWorkHttpModule.Initialize(iocContainer.Get<IUnitOfWorkFactory>());
 ```
-If `TransactionScope` is needed, add the following code into web.config (under system.webServer - modules) to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
+
+To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
+add the following code into web.config (under system.webServer - modules) :
 ```c#
       <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
       <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
-Add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
+and add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
 
 Castle Windsor IoC container example:
 ```c#
@@ -135,7 +139,7 @@ Ninject IoC container example:
         transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
     );
 ```
-8. Add a controller factory into the project:  
+9. Add a controller factory into the project:  
 
 Castle Windsor IoC container example:
 ```c#
