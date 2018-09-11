@@ -18,7 +18,7 @@ Follow these steps to use CoreDdd in ASP.NET Core MVC application (tested with V
         }
     }
 ```
-4. Add a new NHibernate config file hibernate.cfg.xml . Here is SQLite example:
+4. Add a new NHibernate config file `hibernate.cfg.xml` . Here is SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -38,7 +38,7 @@ Follow these steps to use CoreDdd in ASP.NET Core MVC application (tested with V
   </session-factory>
 </hibernate-configuration>
 ```
-Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory* to *Copy if newer*.  
+Set `hibernate.cfg.xml` *Build Action* to *Content*, and *Copy to Output Directory* to *Copy if newer*.  
 
 5. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
 6. Add the following code into `Startup.ConfigureServices()` to register CoreDdd services into [Dependency Injection](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection):
