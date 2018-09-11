@@ -95,16 +95,25 @@ For other IoC containers, check out the [CoreDdd services](https://github.com/xh
       <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
       <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
-Add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:
+Add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:  
+
+Castle Windsor IoC container example:
 ```c#
     UnitOfWorkHttpModule.Initialize(iocContainer.Resolve<IUnitOfWorkFactory>());
+```
+Ninject IoC container example:
+
+```c#
+    UnitOfWorkHttpModule.Initialize(iocContainer.Get<IUnitOfWorkFactory>());
 ```
 If `TransactionScope` is needed, add the following code into web.config (under system.webServer - modules) to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
 ```c#
       <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
       <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
-Add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:
+Add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
+
+Castle Windsor IoC container example:
 ```c#
     Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
     {
@@ -115,14 +124,26 @@ Add the following code to `MvcApplication.Application_Start()` to initialize `Tr
         transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
     );
 ```
-
-8. Add a controller factory into the project, Castle Windsor example:
+Ninject IoC container example:
 ```c#
-    public class IoCControllerFactory : DefaultControllerFactory
+    Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
+    {
+        // enlist custom resource manager into the transaction scope
+    };
+    TransactionScopeUnitOfWorkHttpModule.Initialize(
+        iocContainer.Get<IUnitOfWorkFactory>(),
+        transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
+    );
+```
+8. Add a controller factory into the project:  
+
+Castle Windsor IoC container example:
+```c#
+    public class IoCContainerCastleWindsorControllerFactory : DefaultControllerFactory
     {
         private readonly IWindsorContainer _iocContainer;
 
-        public IoCControllerFactory(IWindsorContainer iocContainer)
+        public IoCContainerCastleWindsorControllerFactory(IWindsorContainer iocContainer)
         {
             _iocContainer = iocContainer;
         }
@@ -145,12 +166,45 @@ Add the following code to `MvcApplication.Application_Start()` to initialize `Tr
         }
     }
 ```
-And set the controller factory in `MvcApplication.Application_Start()`:
+Ninject IoC container example:
 ```c#
-    ControllerBuilder.Current.SetControllerFactory(new IoCControllerFactory(iocContainer));
+    public class IoCContainerNinjectControllerFactory : DefaultControllerFactory
+    {
+        private readonly IResolutionRoot _iocContainer;
+
+        public IoCContainerNinjectControllerFactory(IResolutionRoot iocContainer)
+        {
+            _iocContainer = iocContainer;
+        }
+
+        protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
+        {
+            if (controllerType == null)
+            {
+                return base.GetControllerInstance(requestContext, null);
+            }
+
+            var controller = (IController)_iocContainer.Get(controllerType);
+            return controller;
+        }
+
+        public override void ReleaseController(IController controller)
+        {
+            _iocContainer.Release(controller);
+            base.ReleaseController(controller);
+        }
+    }
 ```
+And set the controller factory in `MvcApplication.Application_Start()`:  
 
-
+Castle Windsor IoC container example:
+```c#
+    ControllerBuilder.Current.SetControllerFactory(new IoCContainerCastleWindsorControllerFactory(iocContainer));
+```
+Ninject IoC container example:
+```c#
+    ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
+```
 The code above is available as a sample ASP.NET MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
