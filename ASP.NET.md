@@ -207,6 +207,73 @@ Ninject IoC container example:
 ```c#
     ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
 ```
-The code above is available as a sample ASP.NET MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
+The code above is available as a sample ASP.NET MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. Once controllers, command handlers, query handlers and domain event handlers are added to the application, they needs to be registered into IoC container, example:  
+
+Castle Windsor IoC container example:
+```c#
+    // register controllers
+    iocContainer.Register(
+        Classes
+            .FromAssemblyContaining<HomeController>()
+            .BasedOn<ControllerBase>()
+            .Configure(x => x.LifestyleTransient())
+    );
+    // register command handlers
+    iocContainer.Register(
+        Classes
+            .FromAssemblyContaining<CreateNewShipCommandHandler>()
+            .BasedOn(typeof(ICommandHandler<>))
+            .WithService.FirstInterface()
+            .Configure(x => x.LifestyleTransient())
+    );
+    // register query handlers
+    iocContainer.Register(
+        Classes
+            .FromAssemblyContaining<GetShipsByNameQueryHandler>()
+            .BasedOn(typeof(IQueryHandler<>))
+            .WithService.FirstInterface()
+            .Configure(x => x.LifestyleTransient())
+    );
+    // register domain event handlers
+    iocContainer.Register(
+        Classes 
+            .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
+            .BasedOn(typeof(IDomainEventHandler<>))
+            .WithService.FirstInterface()
+            .Configure(x => x.LifestyleTransient())
+    );
+
+```
+Ninject IoC container example:
+```c#
+    // register controllers
+    iocContainer.Bind(x => x
+        .FromAssemblyContaining<HomeController>()
+        .SelectAllClasses()
+        .InheritedFrom<ControllerBase>()
+        .BindAllInterfaces()
+        .Configure(y => y.InTransientScope()));
+    // register command handlers
+    iocContainer.Bind(x => x
+        .FromAssemblyContaining<CreateNewShipCommandHandler>()
+        .SelectAllClasses()
+        .InheritedFrom(typeof(ICommandHandler<>))
+        .BindAllInterfaces()
+        .Configure(y => y.InTransientScope()));
+    // register query handlers
+    iocContainer.Bind(x => x
+        .FromAssemblyContaining<GetShipsByNameQueryHandler>()
+        .SelectAllClasses()
+        .InheritedFrom(typeof(IQueryHandler<>))
+        .BindAllInterfaces()
+        .Configure(y => y.InTransientScope()));
+    // register domain event handlers
+    iocContainer.Bind(x => x
+        .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
+        .SelectAllClasses()
+        .InheritedFrom(typeof(IDomainEventHandler<>))
+        .BindAllInterfaces()
+        .Configure(y => y.InTransientScope()));
+```
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
