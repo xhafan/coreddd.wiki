@@ -62,6 +62,21 @@ If `TransactionScope` is needed, use the following code to handle each request w
         transactionScopeEnlistmentAction
         );
 ```
-The code above is available as a sample ASP.NET Core MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetCoreWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data.
+The code above is available as a sample ASP.NET Core MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetCoreWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetCoreWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. Once command handlers, query handlers and domain event handlers are added to the application, they needs to be registered into the Dependency Injection (add [Scrutor](https://www.nuget.org/packages/Scrutor) nuget package to be able to `Scan` for components):
+```c#
+    // register command handlers, query handlers and domain event handlers
+    services.Scan(scan => scan
+        .FromAssemblyOf<Ship>()
+        .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<>)))
+            .AsImplementedInterfaces()
+            .WithTransientLifetime()
+        .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<>)))
+            .AsImplementedInterfaces()
+            .WithTransientLifetime()
+        .AddClasses(classes => classes.AssignableTo(typeof(IDomainEventHandler<>)))
+            .AsImplementedInterfaces()
+            .WithTransientLifetime()
+        );
+```
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
