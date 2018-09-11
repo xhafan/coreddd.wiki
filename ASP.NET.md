@@ -95,7 +95,6 @@ For other IoC containers, check out the [CoreDdd services](https://github.com/xh
 Add the following code into web.config (under system.webServer - modules):
 ```c#
       <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
-      <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
 and add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:  
 
@@ -113,7 +112,6 @@ To handle each web request within a transaction scope with ADO.NET connection en
 add the following code into web.config (under system.webServer - modules) :
 ```c#
       <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
-      <add name="PerRequestLifestyle" type="Castle.MicroKernel.Lifestyle.PerWebRequestLifestyleModule, Castle.Windsor" preCondition="managedHandler" />
 ```
 and add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
 
