@@ -46,11 +46,11 @@ Set hibernate.cfg.xml *Build Action* to *Content*, and *Copy to Output Directory
     services.AddCoreDdd();
     services.AddCoreDddNhibernate<CoreDddSampleNhibernateConfigurator>();
 ```
-7.  Add the following code into `Startup.Configure()` to handle each request within ADO.NET transaction:
+7.  To handle each request within ADO.NET transaction, add the following code into `Startup.Configure()` :
 ```c#
     app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);
 ```
-If `TransactionScope` is needed, use the following code to handle each request within a transaction scope with ADO.NET connection enlisted in the transaction scope:
+To handle each request within `TransactionScope` with ADO.NET connection enlisted in the transaction scope, use the following code :
 ```c#
     Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
     {
