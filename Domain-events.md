@@ -3,43 +3,43 @@ CoreDdd supports [domain events](http://codebetter.com/gregyoung/2010/04/11/what
 CoreDdd domain event needs to implement `IDomainEvent` interface. Example of a domain event:
 
 ```c#
-    public class ShipCargoPolicyItemAddedDomainEvent : IDomainEvent
-    {
-        public int PolicyId { get; set; }
-        public int ShipId { get; set; }
-    }
+public class ShipCargoPolicyItemAddedDomainEvent : IDomainEvent
+{
+    public int PolicyId { get; set; }
+    public int ShipId { get; set; }
+}
 ```
 
 Example of raising a domain event from a domain code:
 
 ```c#
-    public class Policy : Entity, IAggregateRoot
+public class Policy : Entity, IAggregateRoot
+{
+    ...
+    public virtual void AddShipCargoPolicyItem(ShipCargoPolicyItemArgs args)
     {
-        ...
-        public virtual void AddShipCargoPolicyItem(ShipCargoPolicyItemArgs args)
-        {
-            var shipCargoPolicyItem = new ShipCargoPolicyItem(args);
-            _items.Add(shipCargoPolicyItem);
+        var shipCargoPolicyItem = new ShipCargoPolicyItem(args);
+        _items.Add(shipCargoPolicyItem);
 
-            DomainEvents.RaiseEvent(new ShipCargoPolicyItemAddedDomainEvent
-            {
-                PolicyId = Id,
-                ShipId = args.Ship.Id
-            });
-        }
-        ...
+        DomainEvents.RaiseEvent(new ShipCargoPolicyItemAddedDomainEvent
+        {
+            PolicyId = Id,
+            ShipId = args.Ship.Id
+        });
     }
+    ...
+}
 ```
 The last bit is to implement a domain event handler(s) (there can be multiple domain event handlers for one domain event):
 
 ```c#
-    public class ShipCargoPolicyItemAddedDomainEventHandler : IDomainEventHandler<ShipCargoPolicyItemAddedDomainEvent>
+public class ShipCargoPolicyItemAddedDomainEventHandler : IDomainEventHandler<ShipCargoPolicyItemAddedDomainEvent>
+{
+    public void Handle(ShipCargoPolicyItemAddedDomainEvent domainEvent)
     {
-        public void Handle(ShipCargoPolicyItemAddedDomainEvent domainEvent)
-        {
-            // handle the domain event here
-        }
+        // handle the domain event here
     }
+}
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/Policy.cs#L39).
 
@@ -53,29 +53,29 @@ The domain events handlers are executed immediately when the domain event is rai
 The following code initializes the domain events for an immediate handling when raised:
 
 ```c#
-    var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
-    DomainEvents.Initialize(domainEventHandlerFactory);
+var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
+DomainEvents.Initialize(domainEventHandlerFactory);
 ```
 Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite [IoC container](https://github.com/quozd/awesome-dotnet#ioc). When resolving it from an IoC container, you need to register the domain event handlers first. Here is Castle.Windsor example:
 
 ```c#
-        private void _RegisterDomainEventHandlers(WindsorContainer ioCContainer)
-        {
-            ioCContainer.Register(
-                Classes
-                    .FromAssemblyContaining<ShipCargoPolicyItemAddedDomainEvent>()
-                    .BasedOn(typeof(IDomainEventHandler<>))
-                    .WithService.FirstInterface()
-                    .Configure(x => x.LifestyleTransient()));
-        }
+private void _RegisterDomainEventHandlers(WindsorContainer ioCContainer)
+{
+    ioCContainer.Register(
+        Classes
+            .FromAssemblyContaining<ShipCargoPolicyItemAddedDomainEvent>()
+            .BasedOn(typeof(IDomainEventHandler<>))
+            .WithService.FirstInterface()
+            .Configure(x => x.LifestyleTransient()));
+}
 ```
 The factory itself needs to be registered as well, Castle.Windsor example:
 
 ```c#
-            ioCContainer.AddFacility<TypedFactoryFacility>();
-            ioCContainer.Register(
-                Component.For<IDomainEventHandlerFactory>().AsFactory()
-            );
+ioCContainer.AddFacility<TypedFactoryFacility>();
+ioCContainer.Register(
+    Component.For<IDomainEventHandlerFactory>().AsFactory()
+);
 ```
 
 ### Delayed handling of the domain events
@@ -84,8 +84,8 @@ The domain event handlers are not executed immediately when the domain event is 
 The following code initializes the domain events for delayed handling:
 
 ```c#
-    var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
-    DomainEvents.Initialize(domainEventHandlerFactory, isDelayedDomainEventHandlingEnabled: true);
+var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
+DomainEvents.Initialize(domainEventHandlerFactory, isDelayedDomainEventHandlingEnabled: true);
 ```
 
 ### Publishing messages over a message bus from domain event handlers

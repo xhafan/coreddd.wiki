@@ -1,20 +1,20 @@
 To persist an entity, for example a `Ship` entity:
 ```c#
-    public class Ship : Entity, IAggregateRoot
+public class Ship : Entity, IAggregateRoot
+{
+    protected Ship() { } // parameterless constructor needed by nhibernate 
+                         // to be able to instantiate the entity when loaded from database
+
+    public Ship(string name, decimal tonnage)
     {
-        protected Ship() { } // parameterless constructor needed by nhibernate 
-                             // to be able to instantiate the entity when loaded from database
-
-        public Ship(string name, decimal tonnage)
-        {
-            Name = name;
-            Tonnage = tonnage;
-        }
-
-        public virtual string Name { get; protected set; } // virtual modifier needed by nhibernate 
-                                                           // - https://stackoverflow.com/a/848116/379279
-        public virtual decimal Tonnage { get; protected set; } // protected modifier needed by nhibernate 
+        Name = name;
+        Tonnage = tonnage;
     }
+
+    public virtual string Name { get; protected set; } // virtual modifier needed by nhibernate 
+                                                       // - https://stackoverflow.com/a/848116/379279
+    public virtual decimal Tonnage { get; protected set; } // protected modifier needed by nhibernate 
+}
 ```
 into a database, follow these steps:
 
@@ -22,13 +22,13 @@ into a database, follow these steps:
 2. Create a new NHibernate configurator class derived from `NhibernateConfigurator` to configure NHibernate and to let it know where to look for entities for persistence:
 
 ```c#
-    public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+{
+    protected override Assembly[] GetAssembliesToMap()
     {
-        protected override Assembly[] GetAssembliesToMap()
-        {
-            return new[] { typeof(Ship).Assembly };
-        }
+        return new[] { typeof(Ship).Assembly };
     }
+}
 ```
 3. Add a new file `hibernate.cfg.xml` into the project to configure which database to persist the entities into.  
 
@@ -100,21 +100,21 @@ In `hibernate.cfg.xml` properties, set 'Build Action' to 'Content' and 'Copy to 
 5. To persist an entity into a database, the database needs to be created first. Use the following code sample to create a database, SQLite example:
 
 ```c#
-            var nhibernateConfigurator = new CoreDddSampleNhibernateConfigurator();
-            var configuration = nhibernateConfigurator.GetConfiguration();
-            var connectionString = configuration.Properties["connection.connection_string"];
+var nhibernateConfigurator = new CoreDddSampleNhibernateConfigurator();
+var configuration = nhibernateConfigurator.GetConfiguration();
+var connectionString = configuration.Properties["connection.connection_string"];
 
-            using (var connection = new SQLiteConnection(connectionString))
-            {
-                connection.Open();
-                await new SchemaExport(configuration).ExecuteAsync(
-                    useStdOut: true,
-                    execute: true,
-                    justDrop: false,
-                    connection: connection,
-                    exportOutput: null
-                );
-            }
+using (var connection = new SQLiteConnection(connectionString))
+{
+    connection.Open();
+    await new SchemaExport(configuration).ExecuteAsync(
+        useStdOut: true,
+        execute: true,
+        justDrop: false,
+        connection: connection,
+        exportOutput: null
+    );
+}
 ```
 
 You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlConnection` for PostgreSQL. This code sample uses NHibernate `SchemaExport` feature which is able to generate SQL create database script from the domain entities code  and execute it against the database.
@@ -122,27 +122,27 @@ You can replace `SQLiteConnection` by `SqlConnection` for SQL Server or `NpgsqlC
 6. Persist a `Ship` entity using the following code:
 
 ```c#
-           using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
-            {
-                unitOfWork.BeginTransaction();
+using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
+{
+    unitOfWork.BeginTransaction();
 
-                var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
+    var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
 
-                try
-                {
-                    var ship = new Ship("ship name", tonnage: 10m);
-                    await shipRepository.SaveAsync(ship);
+    try
+    {
+        var ship = new Ship("ship name", tonnage: 10m);
+        await shipRepository.SaveAsync(ship);
 
-                    await unitOfWork.CommitAsync();
+        await unitOfWork.CommitAsync();
 
-                    Console.WriteLine("Ship entity was persisted.");
-                }
-                catch
-                {
-                    await unitOfWork.RollbackAsync();
-                    throw;
-                }
-            }
+        Console.WriteLine("Ship entity was persisted.");
+    }
+    catch
+    {
+        await unitOfWork.RollbackAsync();
+        throw;
+    }
+}
 ```
 This code sample uses CoreDdd [NhibernateUnitOfWork](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/UnitOfWorks/NhibernateUnitOfWork.cs) which is a transactional wrapper around NHibernate [session](https://stackoverflow.com/questions/3829026/what-is-nhibernate-session-exactly).
 The entity persistence sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/PersistNewEntity/PersistNewEntitySample.cs) as .NET Core console app.

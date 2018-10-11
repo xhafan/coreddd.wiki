@@ -5,18 +5,18 @@ CoreDdd queries should return data in a [DTO](https://stackoverflow.com/question
 Before creating a new query, first [persist the entities](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence) the query will use. Then create a new query, for instance _get ships by name query_:
 
 ```c#
-    public class GetShipsByNameQuery : IQuery
-    {
-        public string ShipName { get; set; }
-    }
+public class GetShipsByNameQuery : IQuery
+{
+    public string ShipName { get; set; }
+}
 ```
 The query will return ship data in a `ShipDto`:
 ```c#
-    public class ShipDto
-    {
-        public int Id { get; set; }
-        public string Name { get; set; }
-    }
+public class ShipDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+}
 ```
 `ShipDto` class will be automatically mapped into a database view _ShipDto_ by [FluentNHibernate](https://www.fluentnhibernate.org). This database view does not exist, a needs to be created manually by executing the following SQL script, SQLite example:
 ```sql
@@ -31,51 +31,51 @@ from Ship
 ```
 Now add a new query handler:
 ```c#
-    public class GetShipsByNameQueryHandler : BaseQueryOverHandler<GetShipsByNameQuery>
+public class GetShipsByNameQueryHandler : BaseQueryOverHandler<GetShipsByNameQuery>
+{
+    public GetShipsByNameQueryHandler(NhibernateUnitOfWork unitOfWork) 
+        : base(unitOfWork)
     {
-        public GetShipsByNameQueryHandler(NhibernateUnitOfWork unitOfWork) 
-            : base(unitOfWork)
-        {
-        }
-
-        protected override IQueryOver GetQueryOver<TResult>(GetShipsByNameQuery query)
-        {
-            return Session.QueryOver<ShipDto>()
-                          .WhereRestrictionOn(x => x.Name)
-                          .IsLike($"%{query.ShipName}%");
-        }
     }
+
+    protected override IQueryOver GetQueryOver<TResult>(GetShipsByNameQuery query)
+    {
+        return Session.QueryOver<ShipDto>()
+                      .WhereRestrictionOn(x => x.Name)
+                      .IsLike($"%{query.ShipName}%");
+    }
+}
 ```
 Execute the query using the following code:
 ```c#
-            using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
-            {
-                unitOfWork.BeginTransaction();
+using (var unitOfWork = new NhibernateUnitOfWork(nhibernateConfigurator))
+{
+    unitOfWork.BeginTransaction();
 
-                var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
-                
-                try
-                {
-                    var ship = new Ship("lady starlight", tonnage: 10m);
-                    await shipRepository.SaveAsync(ship);
+    var shipRepository = new NhibernateRepository<Ship>(unitOfWork);
+    
+    try
+    {
+        var ship = new Ship("lady starlight", tonnage: 10m);
+        await shipRepository.SaveAsync(ship);
 
-                    unitOfWork.Flush();
+        unitOfWork.Flush();
 
-                    var getShipByNameQuery = new GetShipsByNameQuery {ShipName = "lady"};
-                    var getShipByNameQueryHandler = new GetShipsByNameQueryHandler(unitOfWork);
+        var getShipByNameQuery = new GetShipsByNameQuery {ShipName = "lady"};
+        var getShipByNameQueryHandler = new GetShipsByNameQueryHandler(unitOfWork);
 
-                    var shipDtos = await getShipByNameQueryHandler.ExecuteAsync<ShipDto>(getShipByNameQuery);
+        var shipDtos = await getShipByNameQueryHandler.ExecuteAsync<ShipDto>(getShipByNameQuery);
 
-                    Console.WriteLine($"Ship by name query was executed. Number of ships queried: {shipDtos.Count()}");
+        Console.WriteLine($"Ship by name query was executed. Number of ships queried: {shipDtos.Count()}");
 
-                    await unitOfWork.CommitAsync();
-                }
-                catch
-                {
-                    await unitOfWork.RollbackAsync();
-                    throw;
-                }
-            }
+        await unitOfWork.CommitAsync();
+    }
+    catch
+    {
+        await unitOfWork.RollbackAsync();
+        throw;
+    }
+}
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QuerySample.cs) as .NET Core console app.
 
@@ -96,30 +96,30 @@ QueryExecutor is not supposed to be used directly, instead [IQueryExecutor](http
 
 To start using QueryExecutor with IoC container, add an IoC container into the project (e.g. [Castle Windsor](https://www.nuget.org/packages/Castle.Windsor) or [Ninject](https://www.nuget.org/packages/Ninject)) and register the components into the IoC container, Castle Windsor example:
 ```c#
-            ioCContainer.AddFacility<TypedFactoryFacility>();
+ioCContainer.AddFacility<TypedFactoryFacility>();
 
-            ioCContainer.Register(
-                Component.For<IQueryHandlerFactory>().AsFactory(), // register query handler factory (no real factory implementation needed :)
-                Component.For<IQueryExecutor>() // register query executor
-                    .ImplementedBy<QueryExecutor>()
-                    .LifeStyle.Transient,
-                Classes
-                    .FromAssemblyContaining<GetShipsByNameQuery>() // register all query handlers in this assembly
-                    .BasedOn(typeof(IQueryHandler<>))
-                    .WithService.FirstInterface()
-                    .Configure(x => x.LifestyleTransient()),
-                Component.For<INhibernateConfigurator>() // register nhibernate configurator
-                    .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
-                    .LifeStyle.Singleton,
-                Component.For<NhibernateUnitOfWork>() // register nhibernate unit of work
-                    .LifeStyle.PerThread
-            );
+ioCContainer.Register(
+    Component.For<IQueryHandlerFactory>().AsFactory(), // register query handler factory (no real factory implementation needed :)
+    Component.For<IQueryExecutor>() // register query executor
+        .ImplementedBy<QueryExecutor>()
+        .LifeStyle.Transient,
+    Classes
+        .FromAssemblyContaining<GetShipsByNameQuery>() // register all query handlers in this assembly
+        .BasedOn(typeof(IQueryHandler<>))
+        .WithService.FirstInterface()
+        .Configure(x => x.LifestyleTransient()),
+    Component.For<INhibernateConfigurator>() // register nhibernate configurator
+        .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
+        .LifeStyle.Singleton,
+    Component.For<NhibernateUnitOfWork>() // register nhibernate unit of work
+        .LifeStyle.PerThread
+);
 ```
 And then resolve `IQueryExecutor` and execute the query:
 ```c#
-    var queryExecutor = ioCContainer.Resolve<IQueryExecutor>();
-    var getShipByNameQuery = new GetShipsByNameQuery { ShipName = "lady" };
-    var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
+var queryExecutor = ioCContainer.Resolve<IQueryExecutor>();
+var getShipByNameQuery = new GetShipsByNameQuery { ShipName = "lady" };
+var shipDtos = await queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
 ```
 
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerSample.cs).
@@ -127,21 +127,21 @@ The code sample above is available [here](https://github.com/xhafan/coreddd-samp
 ### Query executor dependency injection
 Now getting to a real life usage example. In the real life, an application component (`ShipController`) will get `IQueryExecutor` injected into a constructor by IoC container:
 ```c#
-    public class ShipController
+public class ShipController
+{
+    private readonly IQueryExecutor _queryExecutor;
+
+    public ShipController(IQueryExecutor queryExecutor)
     {
-        private readonly IQueryExecutor _queryExecutor;
-
-        public ShipController(IQueryExecutor queryExecutor)
-        {
-            _queryExecutor = queryExecutor;
-        }
-
-        public async Task<IEnumerable<ShipDto>> GetShipsByNameAsync(string shipName)
-        {
-            var getShipByNameQuery = new GetShipsByNameQuery { ShipName = shipName };
-            return await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
-        }
+        _queryExecutor = queryExecutor;
     }
+
+    public async Task<IEnumerable<ShipDto>> GetShipsByNameAsync(string shipName)
+    {
+        var getShipByNameQuery = new GetShipsByNameQuery { ShipName = shipName };
+        return await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameQuery);
+    }
+}
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/QueryWithIoCContainerAndQueryExecutorDependencyInjectionSample.cs#L38).
 
@@ -149,15 +149,15 @@ The code sample above is available [here](https://github.com/xhafan/coreddd-samp
 NHibernate supports [future queries](https://ayende.com/blog/3979/nhibernate-futures). It basically allows to batch multiple queries into a single database round trip. CoreDdd supports future queries (when the query handler derives from `BaseQueryOverHandler`), but one needs to pay special attention to make sure multiple queries are sent to the database over a single round trip. First, all queries except the last one have to be executed non-asynchronously, and second the results must not be enumerated before the last query is executed. Only the last query can be executed asynchronously, in which case it will trigger all queries to be sent to the database in a single round trip, or, when the last query is not executed asynchronously, the first enumeration of any query result will trigger all queries to be sent to the database in a single round trip. Example:
 
 ```c#
-            var getShipByNameOneQuery = new GetShipsByNameQuery { ShipName = shipNameOne };
-            var shipsByNameOne = _queryExecutor.Execute<GetShipsByNameQuery, ShipDto>(getShipByNameOneQuery);
+var getShipByNameOneQuery = new GetShipsByNameQuery { ShipName = shipNameOne };
+var shipsByNameOne = _queryExecutor.Execute<GetShipsByNameQuery, ShipDto>(getShipByNameOneQuery);
 
-            // At this point, getShipByNameOneQuery have not been sent to the DB. 
-            // The query would be sent to the DB only when the result (shipsByNameOne) is enumerated.
+// At this point, getShipByNameOneQuery have not been sent to the DB. 
+// The query would be sent to the DB only when the result (shipsByNameOne) is enumerated.
 
-            var getShipByNameTwoQuery = new GetShipsByNameQuery { ShipName = shipNameTwo };
-            var shipsByNameTwo = await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameTwoQuery);
+var getShipByNameTwoQuery = new GetShipsByNameQuery { ShipName = shipNameTwo };
+var shipsByNameTwo = await _queryExecutor.ExecuteAsync<GetShipsByNameQuery, ShipDto>(getShipByNameTwoQuery);
 
-            // getShipByNameTwoQuery async execution was awaited, which sent both queries to the DB in the single round trip.
+// getShipByNameTwoQuery async execution was awaited, which sent both queries to the DB in the single round trip.
 ```
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Query/ShipController.cs#L24).

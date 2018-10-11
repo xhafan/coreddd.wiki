@@ -17,13 +17,13 @@ For other IoC containers, manual registration of CoreDdd services into IoC conta
 
 4. Add a new empty NHibernate configurator class, example:
 ```c#
-    public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+{
+    protected override Assembly[] GetAssembliesToMap()
     {
-        protected override Assembly[] GetAssembliesToMap()
-        {
-            return new Assembly[0];
-        }
+        return new Assembly[0];
     }
+}
 ```
 5. Add a new NHibernate config file `hibernate.cfg.xml` . Here is SQLite example:
 ```xml
@@ -52,50 +52,50 @@ Set `hibernate.cfg.xml` *Build Action* to *Content*, and *Copy to Output Directo
 
 Castle Windsor IoC container:
 ```c#
-    var iocContainer = new WindsorContainer();
+var iocContainer = new WindsorContainer();
 
-    CoreDddNhibernateInstaller.SetUnitOfWorkLifeStyle(x => x.PerWebRequest);
+CoreDddNhibernateInstaller.SetUnitOfWorkLifeStyle(x => x.PerWebRequest);
 
-    iocContainer.Install(
-        FromAssembly.Containing<CoreDddInstaller>(),
-        FromAssembly.Containing<CoreDddNhibernateInstaller>()
-    );
-    iocContainer.Register(
-        Component
-            .For<INhibernateConfigurator>()
-            .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
-            .LifestyleSingleton()
-    );
-    // register controllers
-    iocContainer.Register(
-        Classes
-            .FromAssemblyContaining<HomeController>()
-            .BasedOn<ControllerBase>()
-            .Configure(x => x.LifestyleTransient())
-    );
+iocContainer.Install(
+    FromAssembly.Containing<CoreDddInstaller>(),
+    FromAssembly.Containing<CoreDddNhibernateInstaller>()
+);
+iocContainer.Register(
+    Component
+        .For<INhibernateConfigurator>()
+        .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
+        .LifestyleSingleton()
+);
+// register controllers
+iocContainer.Register(
+    Classes
+        .FromAssemblyContaining<HomeController>()
+        .BasedOn<ControllerBase>()
+        .Configure(x => x.LifestyleTransient())
+);
 ```
 
 Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common), [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) nuget packages installed):
 ```c#
-    var iocContainer = new StandardKernel();
+var iocContainer = new StandardKernel();
 
-    CoreDddNhibernateBindings.SetUnitOfWorkLifeStyle(x => x.InRequestScope());
+CoreDddNhibernateBindings.SetUnitOfWorkLifeStyle(x => x.InRequestScope());
 
-    iocContainer.Load(
-        typeof(CoreDddBindings).Assembly,
-        typeof(CoreDddNhibernateBindings).Assembly
-    );
-    iocContainer
-        .Bind<INhibernateConfigurator>()
-        .To<CoreDddSampleNhibernateConfigurator>()
-        .InSingletonScope();
-    // register controllers
-    iocContainer.Bind(x => x
-        .FromAssemblyContaining<HomeController>()
-        .SelectAllClasses()
-        .InheritedFrom<ControllerBase>()
-        .BindAllInterfaces()
-        .Configure(y => y.InTransientScope()));
+iocContainer.Load(
+    typeof(CoreDddBindings).Assembly,
+    typeof(CoreDddNhibernateBindings).Assembly
+);
+iocContainer
+    .Bind<INhibernateConfigurator>()
+    .To<CoreDddSampleNhibernateConfigurator>()
+    .InSingletonScope();
+// register controllers
+iocContainer.Bind(x => x
+    .FromAssemblyContaining<HomeController>()
+    .SelectAllClasses()
+    .InheritedFrom<ControllerBase>()
+    .BindAllInterfaces()
+    .Configure(y => y.InTransientScope()));
 ```
 
 For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registrations for an inspiration how various CoreDdd services should be registered into an IoC container.
@@ -104,173 +104,172 @@ For other IoC containers, check out the [CoreDdd services](https://github.com/xh
 8.  To handle each web request within ADO.NET transaction:  
 
 Add the following code into web.config (under system.webServer - modules):
-```c#
-      <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+```xml
+<add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
 ```
 and add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:  
 
 Castle Windsor IoC container example:
 ```c#
-    UnitOfWorkHttpModule.Initialize(iocContainer.Resolve<IUnitOfWorkFactory>());
+UnitOfWorkHttpModule.Initialize(iocContainer.Resolve<IUnitOfWorkFactory>());
 ```
 Ninject IoC container example:
 
 ```c#
-    UnitOfWorkHttpModule.Initialize(iocContainer.Get<IUnitOfWorkFactory>());
+UnitOfWorkHttpModule.Initialize(iocContainer.Get<IUnitOfWorkFactory>());
 ```
 
 To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
 add the following code into web.config (under system.webServer - modules) :
-```c#
-      <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+```xml
+<add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
 ```
 and add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
 
 Castle Windsor IoC container example:
 ```c#
-    Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
-    {
-        // enlist custom resource manager into the transaction scope
-    };
-    TransactionScopeUnitOfWorkHttpModule.Initialize(
-        iocContainer.Resolve<IUnitOfWorkFactory>(),
-        transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
-    );
+Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
+{
+    // enlist custom resource manager into the transaction scope
+};
+TransactionScopeUnitOfWorkHttpModule.Initialize(
+    iocContainer.Resolve<IUnitOfWorkFactory>(),
+    transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
+);
 ```
 Ninject IoC container example:
 ```c#
-    Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
-    {
-        // enlist custom resource manager into the transaction scope
-    };
-    TransactionScopeUnitOfWorkHttpModule.Initialize(
-        iocContainer.Get<IUnitOfWorkFactory>(),
-        transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
-    );
+Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
+{
+    // enlist custom resource manager into the transaction scope
+};
+TransactionScopeUnitOfWorkHttpModule.Initialize(
+    iocContainer.Get<IUnitOfWorkFactory>(),
+    transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
+);
 ```
 9. Add a controller factory into the project:  
 
 Castle Windsor IoC container example:
 ```c#
-    public class IoCContainerCastleWindsorControllerFactory : DefaultControllerFactory
+public class IoCContainerCastleWindsorControllerFactory : DefaultControllerFactory
+{
+    private readonly IWindsorContainer _iocContainer;
+
+    public IoCContainerCastleWindsorControllerFactory(IWindsorContainer iocContainer)
     {
-        private readonly IWindsorContainer _iocContainer;
-
-        public IoCContainerCastleWindsorControllerFactory(IWindsorContainer iocContainer)
-        {
-            _iocContainer = iocContainer;
-        }
-
-        protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
-        {
-            if (controllerType == null)
-            {
-                return base.GetControllerInstance(requestContext, null);
-            }
-
-            var controller = (IController)_iocContainer.Resolve(controllerType);
-            return controller;
-        }
-
-        public override void ReleaseController(IController controller)
-        {
-            _iocContainer.Release(controller);
-            base.ReleaseController(controller);
-        }
+        _iocContainer = iocContainer;
     }
+
+    protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
+    {
+        if (controllerType == null)
+        {
+            return base.GetControllerInstance(requestContext, null);
+        }
+
+        var controller = (IController)_iocContainer.Resolve(controllerType);
+        return controller;
+    }
+
+    public override void ReleaseController(IController controller)
+    {
+        _iocContainer.Release(controller);
+        base.ReleaseController(controller);
+    }
+}
 ```
 Ninject IoC container example:
 ```c#
-    public class IoCContainerNinjectControllerFactory : DefaultControllerFactory
+public class IoCContainerNinjectControllerFactory : DefaultControllerFactory
+{
+    private readonly IResolutionRoot _iocContainer;
+
+    public IoCContainerNinjectControllerFactory(IResolutionRoot iocContainer)
     {
-        private readonly IResolutionRoot _iocContainer;
-
-        public IoCContainerNinjectControllerFactory(IResolutionRoot iocContainer)
-        {
-            _iocContainer = iocContainer;
-        }
-
-        protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
-        {
-            if (controllerType == null)
-            {
-                return base.GetControllerInstance(requestContext, null);
-            }
-
-            var controller = (IController)_iocContainer.Get(controllerType);
-            return controller;
-        }
-
-        public override void ReleaseController(IController controller)
-        {
-            _iocContainer.Release(controller);
-            base.ReleaseController(controller);
-        }
+        _iocContainer = iocContainer;
     }
+
+    protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
+    {
+        if (controllerType == null)
+        {
+            return base.GetControllerInstance(requestContext, null);
+        }
+
+        var controller = (IController)_iocContainer.Get(controllerType);
+        return controller;
+    }
+
+    public override void ReleaseController(IController controller)
+    {
+        _iocContainer.Release(controller);
+        base.ReleaseController(controller);
+    }
+}
 ```
 And set the controller factory in `MvcApplication.Application_Start()`:  
 
 Castle Windsor IoC container example:
 ```c#
-    ControllerBuilder.Current.SetControllerFactory(new IoCContainerCastleWindsorControllerFactory(iocContainer));
+ControllerBuilder.Current.SetControllerFactory(new IoCContainerCastleWindsorControllerFactory(iocContainer));
 ```
 Ninject IoC container example:
 ```c#
-    ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
+ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
 ```
 The code above is available as a sample ASP.NET MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. Once controllers, command handlers, query handlers and domain event handlers are added to the application, they needs to be registered into the IoC container:  
 
 Castle Windsor IoC container example:
 ```c#
-    // register command handlers
-    iocContainer.Register(
-        Classes
-            .FromAssemblyContaining<CreateNewShipCommandHandler>()
-            .BasedOn(typeof(ICommandHandler<>))
-            .WithService.FirstInterface()
-            .Configure(x => x.LifestyleTransient())
-    );
-    // register query handlers
-    iocContainer.Register(
-        Classes
-            .FromAssemblyContaining<GetShipsByNameQueryHandler>()
-            .BasedOn(typeof(IQueryHandler<>))
-            .WithService.FirstInterface()
-            .Configure(x => x.LifestyleTransient())
-    );
-    // register domain event handlers
-    iocContainer.Register(
-        Classes 
-            .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
-            .BasedOn(typeof(IDomainEventHandler<>))
-            .WithService.FirstInterface()
-            .Configure(x => x.LifestyleTransient())
-    );
-
+// register command handlers
+iocContainer.Register(
+    Classes
+        .FromAssemblyContaining<CreateNewShipCommandHandler>()
+        .BasedOn(typeof(ICommandHandler<>))
+        .WithService.FirstInterface()
+        .Configure(x => x.LifestyleTransient())
+);
+// register query handlers
+iocContainer.Register(
+    Classes
+        .FromAssemblyContaining<GetShipsByNameQueryHandler>()
+        .BasedOn(typeof(IQueryHandler<>))
+        .WithService.FirstInterface()
+        .Configure(x => x.LifestyleTransient())
+);
+// register domain event handlers
+iocContainer.Register(
+    Classes 
+        .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
+        .BasedOn(typeof(IDomainEventHandler<>))
+        .WithService.FirstInterface()
+        .Configure(x => x.LifestyleTransient())
+);
 ```
 Ninject IoC container example:
 ```c#
-    // register command handlers
-    iocContainer.Bind(x => x
-        .FromAssemblyContaining<CreateNewShipCommandHandler>()
-        .SelectAllClasses()
-        .InheritedFrom(typeof(ICommandHandler<>))
-        .BindAllInterfaces()
-        .Configure(y => y.InTransientScope()));
-    // register query handlers
-    iocContainer.Bind(x => x
-        .FromAssemblyContaining<GetShipsByNameQueryHandler>()
-        .SelectAllClasses()
-        .InheritedFrom(typeof(IQueryHandler<>))
-        .BindAllInterfaces()
-        .Configure(y => y.InTransientScope()));
-    // register domain event handlers
-    iocContainer.Bind(x => x
-        .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
-        .SelectAllClasses()
-        .InheritedFrom(typeof(IDomainEventHandler<>))
-        .BindAllInterfaces()
-        .Configure(y => y.InTransientScope()));
+// register command handlers
+iocContainer.Bind(x => x
+    .FromAssemblyContaining<CreateNewShipCommandHandler>()
+    .SelectAllClasses()
+    .InheritedFrom(typeof(ICommandHandler<>))
+    .BindAllInterfaces()
+    .Configure(y => y.InTransientScope()));
+// register query handlers
+iocContainer.Bind(x => x
+    .FromAssemblyContaining<GetShipsByNameQueryHandler>()
+    .SelectAllClasses()
+    .InheritedFrom(typeof(IQueryHandler<>))
+    .BindAllInterfaces()
+    .Configure(y => y.InTransientScope()));
+// register domain event handlers
+iocContainer.Bind(x => x
+    .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
+    .SelectAllClasses()
+    .InheritedFrom(typeof(IDomainEventHandler<>))
+    .BindAllInterfaces()
+    .Configure(y => y.InTransientScope()));
 ```
 
 You can check out other wiki pages how to [persist an entity](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence), [query data](https://github.com/xhafan/coreddd/wiki/Queries), [modify an application state](https://github.com/xhafan/coreddd/wiki/Commands) or [create more complex DDD implementation](https://github.com/xhafan/coreddd/wiki/DDD-sample).
