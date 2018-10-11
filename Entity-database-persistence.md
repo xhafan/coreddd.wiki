@@ -30,7 +30,7 @@ into a database, follow these steps:
         }
     }
 ```
-3. Add a new file hibernate.cfg.xml into the project to configure which database to persist the entities into.  
+3. Add a new file `hibernate.cfg.xml` into the project to configure which database to persist the entities into.  
 
 SQLite example:
 
@@ -47,7 +47,7 @@ SQLite example:
     <property name="connection.provider">NHibernate.Connection.DriverConnectionProvider</property>
     <property name="show_sql">false</property>
     <property name="proxyfactory.factory_class">NHibernate.Bytecode.DefaultProxyFactoryFactory, NHibernate</property>
-    <property name="transaction.use_connection_on_system_prepare">false</property>
+    <property name="transaction.use_connection_on_system_prepare">false</property> <!-- set transaction.use_connection_on_system_prepare to 'false' when using .NET 4.6.1+ or .NET Standard 2.0+, NHibernate 5.1.0+, more info here https://github.com/npgsql/npgsql/issues/1985#issuecomment-397266128 ; remove this line for previous NHibernate versions -->
 
   </session-factory>
 </hibernate-configuration>
@@ -67,7 +67,7 @@ SQL server example:
     <property name="connection.provider">NHibernate.Connection.DriverConnectionProvider</property>
     <property name="show_sql">false</property>
     <property name="proxyfactory.factory_class">NHibernate.Bytecode.DefaultProxyFactoryFactory, NHibernate</property>
-    <property name="transaction.use_connection_on_system_prepare">false</property>
+    <property name="transaction.use_connection_on_system_prepare">false</property> <!-- set transaction.use_connection_on_system_prepare to 'false' when using .NET 4.6.1+ or .NET Standard 2.0+, NHibernate 5.1.0+, more info here https://github.com/npgsql/npgsql/issues/1985#issuecomment-397266128 ; remove this line for previous NHibernate versions -->
 
   </session-factory>
 </hibernate-configuration>
@@ -86,14 +86,14 @@ PostgreSQL example:
     <property name="connection.provider">NHibernate.Connection.DriverConnectionProvider</property>
     <property name="show_sql">false</property>
     <property name="proxyfactory.factory_class">NHibernate.Bytecode.DefaultProxyFactoryFactory, NHibernate</property>
-    <property name="transaction.use_connection_on_system_prepare">false</property>
+    <property name="transaction.use_connection_on_system_prepare">false</property> <!-- set transaction.use_connection_on_system_prepare to 'false' when using .NET 4.6.1+ or .NET Standard 2.0+, NHibernate 5.1.0+, more info here https://github.com/npgsql/npgsql/issues/1985#issuecomment-397266128 ; remove this line for previous NHibernate versions -->
 
   </session-factory>
 </hibernate-configuration>
 ```
 
 
-In hibernate.cfg.xml properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy hibernate.cfg.xml into the build output folder (e.g. bin\Debug\netcoreapp2.1).
+In `hibernate.cfg.xml` properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy `hibernate.cfg.xml` into the build output folder (e.g. bin\Debug\netcoreapp2.1).
 
 4. Add your data provider package into the project, e.g. [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) for SQLite (version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console*: Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken), [System.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient/) for SQL Server, [Npgsql](https://www.nuget.org/packages/Npgsql/) for PostgreSQL.
 
