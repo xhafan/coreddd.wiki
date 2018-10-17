@@ -84,7 +84,7 @@ In `hibernate.cfg.xml` properties, set `Build Action` to `Content` and `Copy to 
 
 The last step is to create the test database. There are several options:
 1. Use an existing database for testing. The disadvantage is that the existing database might be large, and the persistence tests executed on it might be slow.
-2. Create an empty test database before each test run. This can be done using NHibernate schema export feature.
+2. Create an empty test database before each test run. This can be done using NHibernate [schema export](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate/DatabaseSchemaGenerators/DatabaseSchemaCreator.cs) feature.
 3. Build an empty test database. You can delete data from an existing database to make the persistence tests  run faster, or you can build a database from scratch using SQL scripts and [DatabaseBuilder](https://github.com/xhafan/databasebuilder/wiki).
 
 This tutorial will use option 2 - using NHibernate's schema export feature to re-create the database before each test run. Add a new class called `RunOncePerTestRun` into the project with the following content:
@@ -123,10 +123,10 @@ namespace CoreDddSample.PersistenceTests
     }
 }
 ```
-This code uses application's NHibernate configurator (e.g. `CoreDddSampleNhibernateConfigurator`), which will build a SQL script from application's domain entities, and will execute the script to create a test database.
+This code uses application's NHibernate configurator (e.g. [CoreDddSampleNhibernateConfigurator](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/CoreDddSampleNhibernateConfigurator.cs)), which will build a SQL script from application's domain entities, and will execute the script to create a test database.
 
 If targeting .NET Core and using NUnit, don't forget to follow this [tutorial](https://github.com/nunit/docs/wiki/.NET-Core-and-.NET-Standard).
 
-Now it should be possible to run test persistence test. The code samples above are available [here](). **FIX LINK**
+Now it should be possible to run the entity persistence test. The code samples above are available [here](). **FIX LINK**
 
 [DTO testing]
