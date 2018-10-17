@@ -127,4 +127,4 @@ This code uses application's NHibernate configurator (e.g. [CoreDddSampleNhibern
 
 If targeting .NET Core and using NUnit, don't forget to follow this [tutorial](https://github.com/nunit/docs/wiki/.NET-Core-and-.NET-Standard).
 
-Now it should be possible to run the `Ship` entity persistence test. The code samples above are available [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSample.PersistenceTests/when_persisting_ship.cs).
+Now it should be possible to run the `Ship` entity persistence test. The code samples above are available [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSample.PersistenceTests).
