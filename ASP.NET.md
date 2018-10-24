@@ -1,6 +1,6 @@
-Follow these steps to use CoreDdd in ASP.NET MVC application:
+Follow these steps to use CoreDdd in ASP.NET MVC or WebForms application:
 
-1. Create a new ASP.NET MVC project.
+1. Create a new ASP.NET MVC or WebForms project.
 2. Install following nuget packages into the project:
 * [CoreDdd](https://www.nuget.org/packages/CoreDdd)
 * [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate)
@@ -48,7 +48,7 @@ Set `hibernate.cfg.xml` *Build Action* to *Content*, and *Copy to Output Directo
 
 6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
 
-6. Add the following code into `MvcApplication.Application_Start()` in `Global.asax.cs` to register CoreDdd services:
+7. Add the following code into `Application_Start()` method in `Global.asax.cs` to register CoreDdd services:
 
 Castle Windsor IoC container:
 ```c#
@@ -66,6 +66,9 @@ iocContainer.Register(
         .ImplementedBy<CoreDddSampleNhibernateConfigurator>()
         .LifestyleSingleton()
 );
+```
+For ASP.NET MVC, add controllers registration as well:
+```c#
 // register controllers
 iocContainer.Register(
     Classes
@@ -75,7 +78,7 @@ iocContainer.Register(
 );
 ```
 
-Ninject IoC container (needs also [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common), [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) nuget packages installed):
+Ninject IoC container (also needs [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common) and [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) (Ninject.MVC5 is needed even for WebForms) nuget packages installed):
 ```c#
 var iocContainer = new StandardKernel();
 
@@ -89,6 +92,9 @@ iocContainer
     .Bind<INhibernateConfigurator>()
     .To<CoreDddSampleNhibernateConfigurator>()
     .InSingletonScope();
+```
+For ASP.NET MVC, add controllers registration as well (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
+```c#
 // register controllers
 iocContainer.Bind(x => x
     .FromAssemblyContaining<HomeController>()
@@ -97,7 +103,6 @@ iocContainer.Bind(x => x
     .BindAllInterfaces()
     .Configure(y => y.InTransientScope()));
 ```
-
 For other IoC containers, check out the [CoreDdd services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Register.Castle/CoreDddInstaller.cs) and [CoreDdd.Nhibernate services](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.Nhibernate.Register.Castle/CoreDddNhibernateInstaller.cs) registrations for an inspiration how various CoreDdd services should be registered into an IoC container.
 
 
@@ -107,16 +112,26 @@ Add the following code into web.config (under system.webServer - modules):
 ```xml
 <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
 ```
-and add the following code to `MvcApplication.Application_Start()` to initialize `UnitOfWorkHttpModule`:  
+and add the following code to `Application_Start()` method in `Global.asax.cs` to initialize `UnitOfWorkHttpModule`:  
 
 Castle Windsor IoC container example:
 ```c#
 UnitOfWorkHttpModule.Initialize(iocContainer.Resolve<IUnitOfWorkFactory>());
+
+DomainEvents.Initialize(
+    iocContainer.Resolve<IDomainEventHandlerFactory>(),
+    isDelayedDomainEventHandlingEnabled: true
+);
 ```
 Ninject IoC container example:
 
 ```c#
 UnitOfWorkHttpModule.Initialize(iocContainer.Get<IUnitOfWorkFactory>());
+
+DomainEvents.Initialize(
+    iocContainer.Get<IDomainEventHandlerFactory>(),
+    isDelayedDomainEventHandlingEnabled: true
+);
 ```
 
 To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
@@ -124,7 +139,7 @@ add the following code into web.config (under system.webServer - modules) :
 ```xml
 <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
 ```
-and add the following code to `MvcApplication.Application_Start()` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
+and add the following code to `Application_Start()` method in `Global.asax.cs` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
 
 Castle Windsor IoC container example:
 ```c#
@@ -136,6 +151,8 @@ TransactionScopeUnitOfWorkHttpModule.Initialize(
     iocContainer.Resolve<IUnitOfWorkFactory>(),
     transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
 );
+
+DomainEvents.Initialize(iocContainer.Resolve<IDomainEventHandlerFactory>());
 ```
 Ninject IoC container example:
 ```c#
@@ -147,8 +164,10 @@ TransactionScopeUnitOfWorkHttpModule.Initialize(
     iocContainer.Get<IUnitOfWorkFactory>(),
     transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
 );
+
+DomainEvents.Initialize(iocContainer.Get<IDomainEventHandlerFactory>());
 ```
-9. Add a controller factory into the project:  
+9. For ASP.NET MVC, add a controller factory into the project:  
 
 Castle Windsor IoC container example:
 ```c#
@@ -208,7 +227,7 @@ public class IoCContainerNinjectControllerFactory : DefaultControllerFactory
     }
 }
 ```
-And set the controller factory in `MvcApplication.Application_Start()`:  
+And set the controller factory in `Application_Start()` method in `Global.asax.cs`:  
 
 Castle Windsor IoC container example:
 ```c#
@@ -218,7 +237,56 @@ Ninject IoC container example:
 ```c#
 ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
 ```
-The code above is available as a sample ASP.NET MVC application [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApp). The sample application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. Once controllers, command handlers, query handlers and domain event handlers are added to the application, they needs to be registered into the IoC container:  
+
+10. For ASP.NET WebForms, constructor dependency injection into pages (classes derived from `Page`) is not supported, but a workaround in a form of [Service Locator pattern](https://stackoverflow.com/questions/1557781/whats-the-difference-between-the-dependency-injection-and-service-locator-patte) is available. Add [CoreIoC](https://www.nuget.org/packages/CoreIoC), [CoreIoC.Castle](https://www.nuget.org/packages/CoreIoC.Castle) (for Castle Windsor) or [CoreIoC.Ninject](https://www.nuget.org/packages/CoreIoC.Ninject) (for Ninject) nuget packages into the project. Add the following code into `Application_Start()` method in `Global.asax.cs`:
+
+Castle Windsor example: 
+```c#
+IoC.Initialize(new CastleContainer(iocContainer));
+```  
+Ninject example: 
+```c#
+IoC.Initialize(new NinjectContainer(iocContainer));
+```  
+Every page has to manually resolve and release its dependencies, example:
+```c#
+public partial class ShipManagement : Page
+{
+    private ICommandExecutor _commandExecutor;
+    private IQueryExecutor _queryExecutor;
+
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        _commandExecutor = IoC.Resolve<ICommandExecutor>();
+        _queryExecutor = IoC.Resolve<IQueryExecutor>();
+    }
+
+    protected void Page_Unload(object sender, EventArgs e)
+    {
+        IoC.Release(_commandExecutor);
+        IoC.Release(_queryExecutor);
+    }
+
+    protected void UpdateShipButton_OnClick(object sender, EventArgs e)
+    {
+        _commandExecutor.Execute(new UpdateShipDataCommand
+        {
+            ShipId = int.Parse(UpdateShipIdTextBox.Text),
+            ShipName = UpdateShipNameTextBox.Text,
+            Tonnage = int.Parse(UpdateTonnageTextBox.Text)
+        });
+    }
+    ...
+}
+```
+
+The code above is available as a sample [ASP.NET MVC application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetMvcWebApp) and [ASP.NET WebForms application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebFormsApp). 
+
+The sample ASP.NET MVC application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetMvcWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
+
+The sample ASP.NET WebForms application also contains [ShipManagement](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebFormsApp/ShipManagement.aspx.cs) page with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
+
+Once [command handlers](https://github.com/xhafan/coreddd/wiki/Commands), [query handlers](https://github.com/xhafan/coreddd/wiki/Queries) and [domain event handlers](https://github.com/xhafan/coreddd/wiki/Domain-events) are added to the application, they need to be registered into the IoC container:  
 
 Castle Windsor IoC container example:
 ```c#
@@ -247,7 +315,7 @@ iocContainer.Register(
         .Configure(x => x.LifestyleTransient())
 );
 ```
-Ninject IoC container example:
+Ninject IoC container example (needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
 ```c#
 // register command handlers
 iocContainer.Bind(x => x
