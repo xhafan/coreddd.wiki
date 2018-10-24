@@ -1,6 +1,6 @@
-Follow these steps to use CoreDdd in ASP.NET MVC or WebForms application:
+Follow these steps to use CoreDdd in ASP.NET MVC or Web Forms application:
 
-1. Create a new ASP.NET MVC or WebForms project.
+1. Create a new ASP.NET MVC or Web Forms project.
 2. Install following nuget packages into the project:
 * [CoreDdd](https://www.nuget.org/packages/CoreDdd)
 * [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate)
@@ -78,7 +78,7 @@ iocContainer.Register(
 );
 ```
 
-Ninject IoC container (also needs [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common) and [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) (Ninject.MVC5 is needed even for WebForms) nuget packages installed):
+Ninject IoC container (also needs [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common) and [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) (Ninject.MVC5 is needed even for Web Forms) nuget packages installed):
 ```c#
 var iocContainer = new StandardKernel();
 
@@ -238,7 +238,7 @@ Ninject IoC container example:
 ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
 ```
 
-10. For ASP.NET WebForms, constructor dependency injection into pages (classes derived from `Page`) is not supported, but a workaround in a form of [Service Locator pattern](https://stackoverflow.com/questions/1557781/whats-the-difference-between-the-dependency-injection-and-service-locator-patte) is available. Add [CoreIoC](https://www.nuget.org/packages/CoreIoC), [CoreIoC.Castle](https://www.nuget.org/packages/CoreIoC.Castle) (for Castle Windsor) or [CoreIoC.Ninject](https://www.nuget.org/packages/CoreIoC.Ninject) (for Ninject) nuget packages into the project. Add the following code into `Application_Start()` method in `Global.asax.cs`:
+10. For ASP.NET Web Forms, constructor dependency injection into pages (classes derived from `Page`) is not supported, but a workaround in a form of [Service Locator pattern](https://stackoverflow.com/questions/1557781/whats-the-difference-between-the-dependency-injection-and-service-locator-patte) is available. Add [CoreIoC](https://www.nuget.org/packages/CoreIoC), [CoreIoC.Castle](https://www.nuget.org/packages/CoreIoC.Castle) (for Castle Windsor) or [CoreIoC.Ninject](https://www.nuget.org/packages/CoreIoC.Ninject) (for Ninject) nuget packages into the project. Add the following code into `Application_Start()` method in `Global.asax.cs`:
 
 Castle Windsor example: 
 ```c#
@@ -280,11 +280,11 @@ public partial class ShipManagement : Page
 }
 ```
 
-The code above is available as a sample [ASP.NET MVC application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetMvcWebApp) and [ASP.NET WebForms application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebFormsApp). 
+The code above is available as a sample [ASP.NET MVC application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetMvcWebApp) and [ASP.NET Web Forms application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebFormsApp). 
 
 The sample ASP.NET MVC application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetMvcWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
 
-The sample ASP.NET WebForms application also contains [ShipManagement](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebFormsApp/ShipManagement.aspx.cs) page with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
+The sample ASP.NET Web Forms application also contains [ShipManagement](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebFormsApp/ShipManagement.aspx.cs) page with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
 
 Once [command handlers](https://github.com/xhafan/coreddd/wiki/Commands), [query handlers](https://github.com/xhafan/coreddd/wiki/Queries) and [domain event handlers](https://github.com/xhafan/coreddd/wiki/Domain-events) are added to the application, they need to be registered into the IoC container:  
 
