@@ -44,11 +44,11 @@ public class ShipCargoPolicyItemAddedDomainEventHandler : IDomainEventHandler<Sh
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Domain/Policy.cs#L39).
 
 CoreDdd supports two ways of domain event handling:
-* immediate handling of the domain events when raised
-* delayed handling of the domain events
+* immediate handling of domain events when raised
+* delayed handling of domain events
 
-### Immediate handling of the domain events when raised
-The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. A domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is executed as a part of the database transaction. 
+### Immediate handling of domain events when raised
+The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. Again, a domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is executed as a part of the database transaction. 
 
 The following code initializes the domain events for an immediate handling when raised:
 
@@ -56,30 +56,11 @@ The following code initializes the domain events for an immediate handling when 
 var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>();
 DomainEvents.Initialize(domainEventHandlerFactory);
 ```
-Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite [IoC container](https://github.com/quozd/awesome-dotnet#ioc). When resolving it from an IoC container, you need to register the domain event handlers first. Here is Castle.Windsor example:
 
-```c#
-private void _RegisterDomainEventHandlers(WindsorContainer ioCContainer)
-{
-    ioCContainer.Register(
-        Classes
-            .FromAssemblyContaining<ShipCargoPolicyItemAddedDomainEvent>()
-            .BasedOn(typeof(IDomainEventHandler<>))
-            .WithService.FirstInterface()
-            .Configure(x => x.LifestyleTransient()));
-}
-```
-The factory itself needs to be registered as well, Castle.Windsor example:
+When *immediate domain event handling when raised* is used in a web application, is it expected that transaction scope wrappers [`TransactionScopeUnitOfWorkDependencyInjectionMiddleware`](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.AspNetCore/Middleware/TransactionScopeUnitOfWorkDependencyInjectionMiddleware.cs) for [ASP.NET Core](https://github.com/xhafan/coreddd/wiki/ASP.NET-Core), and [`TransactionScopeUnitOfWorkHttpModule`](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.AspNet/HttpModules/TransactionScopeUnitOfWorkHttpModule.cs) for [ASP.NET](https://github.com/xhafan/coreddd/wiki/ASP.NET) are used.
 
-```c#
-ioCContainer.AddFacility<TypedFactoryFacility>();
-ioCContainer.Register(
-    Component.For<IDomainEventHandlerFactory>().AsFactory()
-);
-```
-
-### Delayed handling of the domain events
-The domain event handlers are not executed immediately when the domain event is raised from the domain code running in a database transaction, but are raised after the database transaction commits, by explicitly calling `DomainEvents.RaiseDelayedEvents();`. Again, a domain event handler should not do much - for instance it should not do any database activity or any long processing. Even though it is executed after the database transaction, a long running event handler would cause an overall slow web request handling for instance.
+### Delayed handling of domain events
+The domain event handlers are not executed immediately when the domain event is raised from the domain code running in a database transaction, but are raised after the database transaction commits, by explicitly calling `DomainEvents.RaiseDelayedEvents();`. A domain event handler should not do much - for instance it should not do any database activity or any long processing. Even though it is executed after the database transaction, a long running event handler would cause an overall slow web request handling.
 
 The following code initializes the domain events for delayed handling:
 
@@ -88,22 +69,58 @@ var domainEventHandlerFactory = ioCContainer.Resolve<IDomainEventHandlerFactory>
 DomainEvents.Initialize(domainEventHandlerFactory, isDelayedDomainEventHandlingEnabled: true);
 ```
 
+When *delayed handling of domain events* is used in a web application, it is expected that database transaction wrappers [`UnitOfWorkDependencyInjectionMiddleware`](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.AspNetCore/Middleware/UnitOfWorkDependencyInjectionMiddleware.cs) for [ASP.NET Core](https://github.com/xhafan/coreddd/wiki/ASP.NET-Core), and [`UnitOfWorkHttpModule`](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.AspNet/HttpModules/UnitOfWorkHttpModule.cs) for [ASP.NET](https://github.com/xhafan/coreddd/wiki/ASP.NET) are used, which automatically calls `DomainEvents.RaiseDelayedEvents();` after the main database transaction commits.
+
+### Domain event initialization
+Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite [IoC container](https://github.com/quozd/awesome-dotnet#ioc). When resolving it from an IoC container, you need to register the domain event handlers first. 
+Castle.Windsor example:
+
+```c#
+_castleWindsorIoCContainer.Register(
+    Classes
+        .FromAssemblyContaining<ShipCargoPolicyItemAddedDomainEvent>()
+        .BasedOn(typeof(IDomainEventHandler<>))
+        .WithService.FirstInterface()
+        .Configure(x => x.LifestyleTransient()));
+```
+Ninject example:
+```c#
+_ninjectIoCContainer.Bind(x => x
+    .FromAssemblyContaining<ShipUpdatedDomainEventHandler>()
+    .SelectAllClasses()
+    .InheritedFrom(typeof(IDomainEventHandler<>))
+    .BindAllInterfaces()
+    .Configure(y => y.InTransientScope()));
+```
+Dependency Injection example (needs [Scrutor](https://www.nuget.org/packages/Scrutor/) nuget package):
+```c#
+services.Scan(scan => scan
+    .FromAssemblyOf<ShipUpdatedDomainEventHandler>()
+    .AddClasses(classes => classes.AssignableTo(typeof(IDomainEventHandler<>)))
+        .AsImplementedInterfaces()
+        .WithTransientLifetime()
+    );
+```
+
 ### Publishing event messages over a message bus from domain event handlers
-Ideally a domain event handler should just publish an event message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the message will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allows to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database connection, making sure messages will not be published from domain event handlers in a case of the database failure (e.g. deadlock, sql error, etc).
+Ideally a domain event handler should just publish an event message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the message will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allow to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database connection, making sure messages will not be published from domain event handlers in a case of an exception (e.g. database deadlock, SQL error, generic application exception, etc). This scenario is supported by CoreDdd when using [immediate handling of domain events when raised](#immediate-handling-of-domain-events-when-raised).
 
 ### Immediate or delayed domain event handling?
 Here are a pros and cons of immediate and delayed domain event handling.
 
 **Immediate domain event handling**  
 Pros:
-* when using an ambient transaction (`TransactionScope`), and when a domain event handler just publishes a message over a message bus where both the database connection and the message publishing are enlisted into the ambient transaction, they both succeed or both fail.
+* when using an ambient transaction (`TransactionScope`), and when a domain event handler just publishes a message over a message bus where both the database connection and the message publishing (e.g. [Rebus](https://github.com/rebus-org/Rebus), [NServiceBus](https://particular.net/nservicebus)) are enlisted into the ambient transaction, they both succeed or both fail. On top of that, when strong reliability is needed which can withstand hardware crashes, NServiceBus can be used for the message publishing together with [Outbox](https://docs.particular.net/nservicebus/outbox/) feature (cross platform) or with [MSMQ](https://en.wikipedia.org/wiki/Microsoft_Message_Queuing) and [MSDTC](https://en.wikipedia.org/wiki/Microsoft_Distributed_Transaction_Coordinator) (Windows only).
 
 Cons:  
-* domain event handler is executed as a part of the database transaction
+* domain event handlers are executed as a part of the database transaction
+* when using an ambient transaction (`TransactionScope`), and the machine crashes right after the database transaction commit, but before the message publishing commits (when not using NServiceBus Outbox or MSMQ/MSDTC, see above), the event messages will not be published and will be lost
 
 **Delayed domain event handling**  
 Pros:
 * domain event handlers are executed after the database transaction is committed, making the database transaction shorter
 
 Cons:  
-* if a machine crashes right after the database transaction commit, the domain event handlers will not be executed
+* if the machine crashes right after the database transaction commit, the domain event handlers will not be executed; if those domain event handlers publish event messages over a message bus, no event message would be published
+* if the domain event handlers are publishing event messages, and the machine crashes in the middle of the domain event handlers execution, only some event messages (not all of them) would be published 
+
