@@ -67,7 +67,7 @@ iocContainer.Register(
         .LifestyleSingleton()
 );
 ```
-For ASP.NET MVC, add MVC controllers registration as well:
+For ASP.NET MVC, add MVC controllers registration:
 ```c#
 // register MVC controllers
 iocContainer.Register(
@@ -77,7 +77,7 @@ iocContainer.Register(
         .Configure(x => x.LifestyleTransient())
 );
 ```
-For ASP.NET Web API, add Web API controllers registration as well:
+For ASP.NET Web API, add Web API controllers registration:
 ```c#
 // register Web API controllers
 iocContainer.Register(
@@ -102,7 +102,7 @@ iocContainer
     .To<CoreDddSampleNhibernateConfigurator>()
     .InSingletonScope();
 ```
-For ASP.NET MVC, add MVC controllers registration as well (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
+For ASP.NET MVC, add MVC controllers registration (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
 ```c#
 // register MVC controllers
 iocContainer.Bind(x => x
@@ -112,7 +112,7 @@ iocContainer.Bind(x => x
     .BindAllInterfaces()
     .Configure(y => y.InTransientScope()));
 ```
-For ASP.NET Web API, add Web API controllers registration as well (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
+For ASP.NET Web API, add Web API controllers registration (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
 ```c#
 // register Web API controllers
 iocContainer.Bind(x => x
