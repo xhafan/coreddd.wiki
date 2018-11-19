@@ -1,6 +1,6 @@
-Follow these steps to use CoreDdd in ASP.NET MVC or Web Forms application:
+Follow these steps to use CoreDdd in ASP.NET MVC, Web API or Web Forms application:
 
-1. Create a new ASP.NET MVC or Web Forms project.
+1. Create a new ASP.NET MVC, Web API or Web Forms project.
 2. Install following nuget packages into the project:
 * [CoreDdd](https://www.nuget.org/packages/CoreDdd)
 * [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate)
@@ -67,9 +67,9 @@ iocContainer.Register(
         .LifestyleSingleton()
 );
 ```
-For ASP.NET MVC, add controllers registration as well:
+For ASP.NET MVC, add MVC controllers registration as well:
 ```c#
-// register controllers
+// register MVC controllers
 iocContainer.Register(
     Classes
         .FromAssemblyContaining<HomeController>()
@@ -77,8 +77,17 @@ iocContainer.Register(
         .Configure(x => x.LifestyleTransient())
 );
 ```
-
-Ninject IoC container (also needs [Ninject.Web.Common](https://www.nuget.org/packages/Ninject.Web.Common) and [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) (Ninject.MVC5 is needed even for Web Forms) nuget packages installed):
+For ASP.NET Web API, add Web API controllers registration as well:
+```c#
+// register Web API controllers
+iocContainer.Register(
+    Classes
+        .FromAssemblyContaining<ValuesController>()
+        .BasedOn<ApiController>()
+        .Configure(x => x.LifestyleTransient())
+);
+```
+Ninject IoC container (also needs nuget packages [Ninject.MVC5](https://www.nuget.org/packages/Ninject.MVC5) for MVC and Web Forms, and [Ninject.Web.WebApi.WebHost](https://www.nuget.org/packages/Ninject.Web.WebApi.WebHost/) for Web API):
 ```c#
 var iocContainer = new StandardKernel();
 
@@ -93,13 +102,23 @@ iocContainer
     .To<CoreDddSampleNhibernateConfigurator>()
     .InSingletonScope();
 ```
-For ASP.NET MVC, add controllers registration as well (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
+For ASP.NET MVC, add MVC controllers registration as well (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
 ```c#
-// register controllers
+// register MVC controllers
 iocContainer.Bind(x => x
     .FromAssemblyContaining<HomeController>()
     .SelectAllClasses()
     .InheritedFrom<ControllerBase>()
+    .BindAllInterfaces()
+    .Configure(y => y.InTransientScope()));
+```
+For ASP.NET Web API, add Web API controllers registration as well (also needs [Ninject.Extensions.Conventions](https://www.nuget.org/packages/Ninject.Extensions.Conventions) nuget package installed):
+```c#
+// register Web API controllers
+iocContainer.Bind(x => x
+    .FromAssemblyContaining<ValuesController>()
+    .SelectAllClasses()
+    .InheritedFrom<ApiController>()
     .BindAllInterfaces()
     .Configure(y => y.InTransientScope()));
 ```
@@ -134,7 +153,7 @@ DomainEvents.Initialize(
 );
 ```
 
-To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
+9. To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
 add the following code into web.config (under system.webServer - modules) :
 ```xml
 <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
@@ -167,9 +186,7 @@ TransactionScopeUnitOfWorkHttpModule.Initialize(
 
 DomainEvents.Initialize(iocContainer.Get<IDomainEventHandlerFactory>());
 ```
-9. For ASP.NET MVC, add a controller factory into the project:  
-
-Castle Windsor IoC container example:
+10. For ASP.NET MVC and Castle Windsor, add a controller factory into the project:  
 ```c#
 public class IoCContainerCastleWindsorControllerFactory : DefaultControllerFactory
 {
@@ -198,47 +215,76 @@ public class IoCContainerCastleWindsorControllerFactory : DefaultControllerFacto
     }
 }
 ```
-Ninject IoC container example:
-```c#
-public class IoCContainerNinjectControllerFactory : DefaultControllerFactory
-{
-    private readonly IResolutionRoot _iocContainer;
-
-    public IoCContainerNinjectControllerFactory(IResolutionRoot iocContainer)
-    {
-        _iocContainer = iocContainer;
-    }
-
-    protected override IController GetControllerInstance(RequestContext requestContext, Type controllerType)
-    {
-        if (controllerType == null)
-        {
-            return base.GetControllerInstance(requestContext, null);
-        }
-
-        var controller = (IController)_iocContainer.Get(controllerType);
-        return controller;
-    }
-
-    public override void ReleaseController(IController controller)
-    {
-        _iocContainer.Release(controller);
-        base.ReleaseController(controller);
-    }
-}
-```
 And set the controller factory in `Application_Start()` method in `Global.asax.cs`:  
-
-Castle Windsor IoC container example:
 ```c#
 ControllerBuilder.Current.SetControllerFactory(new IoCContainerCastleWindsorControllerFactory(iocContainer));
 ```
-Ninject IoC container example:
+
+11. For ASP.NET Web API and Castle Windsor, add a dependency resolver into the project:  
 ```c#
-ControllerBuilder.Current.SetControllerFactory(new IoCContainerNinjectControllerFactory(iocContainer));
+public class IoCContainerCastleWindsorDependencyResolver : IDependencyResolver
+{
+    private readonly IWindsorContainer _container;
+
+    public IoCContainerCastleWindsorDependencyResolver(IWindsorContainer container)
+    {
+        _container = container;
+    }
+
+    public object GetService(Type t)
+    {
+        return _container.Kernel.HasComponent(t)
+            ? _container.Resolve(t) : null;
+    }
+
+    public IEnumerable<object> GetServices(Type t)
+    {
+        return _container.ResolveAll(t).Cast<object>().ToArray();
+    }
+
+    public IDependencyScope BeginScope()
+    {
+        return new WindsorDependencyScope(_container);
+    }
+
+    public void Dispose()
+    {
+    }
+
+    private class WindsorDependencyScope : IDependencyScope
+    {
+        private readonly IWindsorContainer _container;
+        private readonly IDisposable _scope;
+
+        public WindsorDependencyScope(IWindsorContainer container)
+        {
+            _container = container;
+            _scope = container.BeginScope();
+        }
+
+        public object GetService(Type t)
+        {
+            return _container.Kernel.HasComponent(t) ? _container.Resolve(t) : null;
+        }
+
+        public IEnumerable<object> GetServices(Type t)
+        {
+            return _container.ResolveAll(t).Cast<object>().ToArray();
+        }
+
+        public void Dispose()
+        {
+            _scope.Dispose();
+        }
+    }
+}
+```
+And set the dependency resolver in `Application_Start()` method in `Global.asax.cs`:  
+```c#
+GlobalConfiguration.Configuration.DependencyResolver = new IoCContainerCastleWindsorDependencyResolver(_castleWindsorIoCContainer);
 ```
 
-10. For ASP.NET Web Forms, constructor dependency injection into pages (classes derived from `Page`) is not supported, but a workaround in a form of [Service Locator pattern](https://stackoverflow.com/questions/1557781/whats-the-difference-between-the-dependency-injection-and-service-locator-patte) is available. Add [CoreIoC](https://www.nuget.org/packages/CoreIoC), [CoreIoC.Castle](https://www.nuget.org/packages/CoreIoC.Castle) (for Castle Windsor) or [CoreIoC.Ninject](https://www.nuget.org/packages/CoreIoC.Ninject) (for Ninject) nuget packages into the project. Add the following code into `Application_Start()` method in `Global.asax.cs`:
+12. For ASP.NET Web Forms, constructor dependency injection into pages (classes derived from `Page`) is not supported, but a workaround in a form of [Service Locator pattern](https://stackoverflow.com/questions/1557781/whats-the-difference-between-the-dependency-injection-and-service-locator-patte) is available. Add [CoreIoC](https://www.nuget.org/packages/CoreIoC), [CoreIoC.Castle](https://www.nuget.org/packages/CoreIoC.Castle) (for Castle Windsor) or [CoreIoC.Ninject](https://www.nuget.org/packages/CoreIoC.Ninject) (for Ninject) nuget packages into the project. Add the following code into `Application_Start()` method in `Global.asax.cs`:
 
 Castle Windsor example: 
 ```c#
@@ -280,9 +326,9 @@ public partial class ShipManagement : Page
 }
 ```
 
-The code above is available as a sample [ASP.NET MVC application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetMvcWebApp) and [ASP.NET Web Forms application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebFormsApp). 
+The code above is available as a sample [ASP.NET MVC application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetMvcWebApp), [ASP.NET Web API application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebApiApp) and [ASP.NET Web Forms application](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSampleAspNetWebFormsApp). 
 
-The sample ASP.NET MVC application also contains [ShipController](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetMvcWebApp/Controllers/ShipController.cs) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
+The sample ASP.NET MVC and Web API application also contains `ShipController` ([MVC](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetMvcWebApp/Controllers/ShipController.cs), [Web API](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebApiApp/Controllers/ShipController.cs)) with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
 
 The sample ASP.NET Web Forms application also contains [ShipManagement](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleAspNetWebFormsApp/ShipManagement.aspx.cs) page with methods to create a new [Ship](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/Domain/Ship.cs) aggregate root domain entity, query ships by name and update ship data. 
 
