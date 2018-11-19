@@ -281,7 +281,7 @@ public class IoCContainerCastleWindsorDependencyResolver : IDependencyResolver
 ```
 And set the dependency resolver in `Application_Start()` method in `Global.asax.cs`:  
 ```c#
-GlobalConfiguration.Configuration.DependencyResolver = new IoCContainerCastleWindsorDependencyResolver(_castleWindsorIoCContainer);
+GlobalConfiguration.Configuration.DependencyResolver = new IoCContainerCastleWindsorDependencyResolver(iocContainer);
 ```
 
 12. For ASP.NET Web Forms, constructor dependency injection into pages (classes derived from `Page`) is not supported, but a workaround in a form of [Service Locator pattern](https://stackoverflow.com/questions/1557781/whats-the-difference-between-the-dependency-injection-and-service-locator-patte) is available. Add [CoreIoC](https://www.nuget.org/packages/CoreIoC), [CoreIoC.Castle](https://www.nuget.org/packages/CoreIoC.Castle) (for Castle Windsor) or [CoreIoC.Ninject](https://www.nuget.org/packages/CoreIoC.Ninject) (for Ninject) nuget packages into the project. Add the following code into `Application_Start()` method in `Global.asax.cs`:
