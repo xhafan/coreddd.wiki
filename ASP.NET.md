@@ -135,7 +135,10 @@ and add the following code to `Application_Start()` method in `Global.asax.cs` t
 
 Castle Windsor IoC container example:
 ```c#
-UnitOfWorkHttpModule.Initialize(iocContainer.Resolve<IUnitOfWorkFactory>());
+UnitOfWorkHttpModule.Initialize(
+    iocContainer.Resolve<IUnitOfWorkFactory>(),
+    isolationLevel: System.Data.IsolationLevel.ReadCommitted
+);
 
 DomainEvents.Initialize(
     iocContainer.Resolve<IDomainEventHandlerFactory>(),
@@ -145,7 +148,10 @@ DomainEvents.Initialize(
 Ninject IoC container example:
 
 ```c#
-UnitOfWorkHttpModule.Initialize(iocContainer.Get<IUnitOfWorkFactory>());
+UnitOfWorkHttpModule.Initialize(
+    iocContainer.Get<IUnitOfWorkFactory>(),
+    isolationLevel: System.Data.IsolationLevel.ReadCommitted
+);
 
 DomainEvents.Initialize(
     iocContainer.Get<IDomainEventHandlerFactory>(),
@@ -168,7 +174,8 @@ Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
 };
 TransactionScopeUnitOfWorkHttpModule.Initialize(
     iocContainer.Resolve<IUnitOfWorkFactory>(),
-    transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
+    transactionScopeEnlistmentAction: transactionScopeEnlistmentAction,
+    isolationLevel: System.Transactions.IsolationLevel.ReadCommitted
 );
 
 DomainEvents.Initialize(iocContainer.Resolve<IDomainEventHandlerFactory>());
@@ -181,7 +188,8 @@ Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
 };
 TransactionScopeUnitOfWorkHttpModule.Initialize(
     iocContainer.Get<IUnitOfWorkFactory>(),
-    transactionScopeEnlistmentAction: transactionScopeEnlistmentAction
+    transactionScopeEnlistmentAction: transactionScopeEnlistmentAction,
+    isolationLevel: System.Transactions.IsolationLevel.ReadCommitted
 );
 
 DomainEvents.Initialize(iocContainer.Get<IDomainEventHandlerFactory>());
