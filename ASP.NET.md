@@ -46,7 +46,7 @@ public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
 ```
 Set `hibernate.cfg.xml` *Build Action* to *Content*, and *Copy to Output Directory* to *Copy if newer*. 
 
-6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package. Version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console* (Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
+6. Install [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) nuget package for SQLite database. For different databases, please look at [Entity database persistence](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
 
 7. Add the following code into `Application_Start()` method in `Global.asax.cs` to register CoreDdd services:
 

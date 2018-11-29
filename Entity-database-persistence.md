@@ -95,7 +95,7 @@ PostgreSQL example:
 
 In `hibernate.cfg.xml` properties, set 'Build Action' to 'Content' and 'Copy to Output Directory' to 'Copy if newer' - this will copy `hibernate.cfg.xml` into the build output folder (e.g. bin\Debug\netcoreapp2.1).
 
-4. Add your data provider package into the project, e.g. [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) for SQLite (version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from *Package Manager Console*: Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken), [System.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient/) for SQL Server, [Npgsql](https://www.nuget.org/packages/Npgsql/) for PostgreSQL.
+4. Add your data provider package into the project, e.g. [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) for SQLite, [System.Data.SqlClient](https://www.nuget.org/packages/System.Data.SqlClient/) for SQL Server, [Npgsql](https://www.nuget.org/packages/Npgsql/) for PostgreSQL.
 
 5. To persist an entity into a database, the database needs to be created first. Use the following code sample to create a database, SQLite example:
 

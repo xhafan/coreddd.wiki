@@ -80,7 +80,7 @@ This persistence test creates a new aggregate root domain entity `Ship`, saves i
   </session-factory>
 </hibernate-configuration>
 ``` 
-In `hibernate.cfg.xml` properties, set `Build Action` to `Content` and `Copy to Output Directory` to `Copy if newer`. Add SQLite database driver package into the project (version 1.0.108 needs to be manually installed via command `Install-Package System.Data.SQLite.Core -Version 1.0.108` from Package Manager Console: Tools -> Nuget Package Manager -> Package Manager Console; current latest version 1.0.109.1 is broken). For other database `hibernate.cfg.xml` examples and database driver installation, please have a look [here](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
+In `hibernate.cfg.xml` properties, set `Build Action` to `Content` and `Copy to Output Directory` to `Copy if newer`. Add SQLite database driver package [System.Data.SQLite.Core](https://www.nuget.org/packages/System.Data.SQLite.Core/) into the project. For other database `hibernate.cfg.xml` examples and database driver installation, please have a look [here](https://github.com/xhafan/coreddd/wiki/Entity-database-persistence).
 
 The last step is to create the test database. There are several options:
 1. Use an existing database for testing. The disadvantage is that the existing database might be large, and the persistence tests executed on it might be slow.
