@@ -153,7 +153,7 @@ DomainEvents.Initialize(
 );
 ```
 
-9. To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
+9. .NET 4.5.1 and higher: To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
 add the following code into web.config (under system.webServer - modules):
 ```xml
 <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
