@@ -50,7 +50,7 @@ services.AddCoreDddNhibernate<CoreDddSampleNhibernateConfigurator>();
 ```c#
 app.UseMiddleware<UnitOfWorkDependencyInjectionMiddleware>(IsolationLevel.ReadCommitted);
 ```
-To handle each request within `TransactionScope` with ADO.NET connection enlisted in the transaction scope, use the following code (needs to be called before `app.UseMvc` call):
+8. To handle each request within `TransactionScope` with ADO.NET connection enlisted in the transaction scope, use the following code (needs to be called before `app.UseMvc` call):
 ```c#
 Action<TransactionScope> transactionScopeEnlistmentAction = transactionScope =>
 {
