@@ -10,7 +10,7 @@ Follow these steps to use CoreDdd in ASP.NET Core MVC application:
 3. Add a new empty NHibernate configurator class, example:
 
 ```c#
-public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+public class CoreDddSampleNhibernateConfigurator : BaseNhibernateConfigurator
 {
     protected override Assembly[] GetAssembliesToMap()
     {

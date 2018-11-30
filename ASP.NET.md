@@ -17,7 +17,7 @@ For other IoC containers, manual registration of CoreDdd services into IoC conta
 
 4. Add a new empty NHibernate configurator class, example:
 ```c#
-public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+public class CoreDddSampleNhibernateConfigurator : BaseNhibernateConfigurator
 {
     protected override Assembly[] GetAssembliesToMap()
     {

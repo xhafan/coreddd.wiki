@@ -19,10 +19,10 @@ public class Ship : Entity, IAggregateRoot
 into a database, follow these steps:
 
 1. Add [CoreDdd.Nhibernate](https://www.nuget.org/packages/CoreDdd.Nhibernate) package into the project.
-2. Create a new NHibernate configurator class derived from `NhibernateConfigurator` to configure NHibernate and to let it know where to look for entities for persistence:
+2. Create a new NHibernate configurator class derived from `BaseNhibernateConfigurator` to configure NHibernate and to let it know where to look for entities for persistence:
 
 ```c#
-public class CoreDddSampleNhibernateConfigurator : NhibernateConfigurator
+public class CoreDddSampleNhibernateConfigurator : BaseNhibernateConfigurator
 {
     protected override Assembly[] GetAssembliesToMap()
     {
