@@ -127,9 +127,13 @@ For other IoC containers, check out the [CoreDdd services](https://github.com/xh
 
 8.  To handle each web request within ADO.NET transaction:  
 
-Add the following code into web.config (under system.webServer - modules):
+Add `UnitOfWorkHttpModule` into web.config:
 ```xml
-<add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+<system.webServer>
+  <modules>
+    <add name="UnitOfWork" type="CoreDdd.AspNet.HttpModules.UnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+  </modules>
+</system.webServer>
 ```
 and add the following code to `Application_Start()` method in `Global.asax.cs` to initialize `UnitOfWorkHttpModule`:  
 
@@ -159,10 +163,13 @@ DomainEvents.Initialize(
 );
 ```
 
-9. .NET 4.5.1 and higher: To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`,
-add the following code into web.config (under system.webServer - modules):
+9. Only for .NET 4.5.1 and higher: To handle each web request within a transaction scope with ADO.NET connection enlisted in the `TransactionScope`, add `TransactionScopeUnitOfWorkHttpModule` into web.config:
 ```xml
-<add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+<system.webServer>
+  <modules>
+     <add name="TransactionScopeUnitOfWork" type="CoreDdd.AspNet.HttpModules.TransactionScopeUnitOfWorkHttpModule, CoreDdd.AspNet" preCondition="managedHandler" />
+  </modules>
+</system.webServer>
 ```
 and add the following code to `Application_Start()` method in `Global.asax.cs` to initialize `TransactionScopeUnitOfWorkHttpModule`:  
 

@@ -126,6 +126,4 @@ namespace CoreDddSample.PersistenceTests
 ```
 This code uses application's NHibernate configurator (e.g. [CoreDddSampleNhibernateConfigurator](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/CoreDddSampleNhibernateConfigurator.cs)), which will build a SQL script from application's domain entities, and will execute the script to create a test database.
 
-If targeting .NET Core and using NUnit, don't forget to follow this [tutorial](https://github.com/nunit/docs/wiki/.NET-Core-and-.NET-Standard).
-
 Now it should be possible to run the `Ship` entity persistence test. The code samples above are available [here](https://github.com/xhafan/coreddd-sample/tree/master/src/CoreDddSample.PersistenceTests).
