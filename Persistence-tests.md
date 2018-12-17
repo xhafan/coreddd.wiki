@@ -61,7 +61,7 @@ namespace CoreDddSample.PersistenceTests
     }
 }
 ```
-This persistence test creates a new aggregate root domain entity `Ship`, saves it into a database and loads it from the database, and checks that the persisted entity matches the saved entity. It also uses existing NHibernate configurator class ([CoreDddSampleNhibernateConfigurator](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/CoreDddSampleNhibernateConfigurator.cs)) which is part of the application project. Next, add NHibernate configuration file `hibernate.cfg.xml` into the project, SQLite example:
+This persistence test creates a new aggregate root domain entity `Ship`, saves it into a database and loads it from the database, and checks that the persisted entity matches the saved entity. It uses NHibernate configurator class [CoreDddSampleNhibernateConfigurator](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleWebAppCommon/CoreDddSampleNhibernateConfigurator.cs). Next, add NHibernate configuration file `hibernate.cfg.xml` into the project, SQLite example:
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
