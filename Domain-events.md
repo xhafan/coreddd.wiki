@@ -114,7 +114,7 @@ Pros:
 
 Cons:  
 * domain event handlers are executed as a part of the database transaction
-* when using an ambient transaction (`TransactionScope`), and the machine crashes right after the database transaction commit, but before the message publishing commits (when not using NServiceBus Outbox or MSMQ/MSDTC, see above), the event messages will not be published and will be lost
+* when using an ambient transaction (`TransactionScope`), and the machine crashes right after the database transaction commit, but before the message publishing commits (when not using NServiceBus Outbox or MSMQ/MSDTC, see above), the event messages will not be published and will be lost (more info about this [here](https://stackoverflow.com/questions/52064857/machine-crash-when-publishing-a-message-with-rebus-and-a-database-connection-enl))
 
 **Delayed domain event handling**  
 Pros:
