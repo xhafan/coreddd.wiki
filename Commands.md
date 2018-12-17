@@ -109,7 +109,7 @@ await commandExecutor.ExecuteAsync(createNewShipCommand);
 The code sample above is available [here](https://github.com/xhafan/coreddd-sample/blob/master/src/CoreDddSampleConsoleApp/Samples/Command/CommandWithIoCContainerSample.cs).
 
 ### Command executor dependency injection
-Now getting to a real life usage example. In the real life, an application component will get `ICommandExecutor` injected into a constructor by IoC container:
+Now getting to a real life usage example. In the real life, an application component will get `ICommandExecutor` injected into a constructor by an IoC container:
 ```c#
 public class ShipController
 {
