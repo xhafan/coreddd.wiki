@@ -72,7 +72,7 @@ DomainEvents.Initialize(domainEventHandlerFactory, isDelayedDomainEventHandlingE
 When *delayed handling of domain events* is used in a web application, it is expected that database transaction wrappers [`UnitOfWorkDependencyInjectionMiddleware`](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.AspNetCore/Middlewares/UnitOfWorkDependencyInjectionMiddleware.cs) for [ASP.NET Core](https://github.com/xhafan/coreddd/wiki/ASP.NET-Core), and [`UnitOfWorkHttpModule`](https://github.com/xhafan/coreddd/blob/master/src/CoreDdd.AspNet/HttpModules/UnitOfWorkHttpModule.cs) for [ASP.NET](https://github.com/xhafan/coreddd/wiki/ASP.NET) are used, which automatically calls `DomainEvents.RaiseDelayedEvents();` after the main database transaction commits.
 
 ### Domain event initialization
-Domain event handler factory is needed to initialize domain events. Either implement the factory manually, or resolve it from your favourite [IoC container](https://github.com/quozd/awesome-dotnet#ioc). When resolving it from an IoC container, you need to register the domain event handlers first. 
+Domain event handler factory (a class implementing `IDomainEventHandlerFactory`) is needed to initialize domain events. Either implement the factory manually, or register `IDomainEventHandlerFactory` as a factory and resolve it from your favourite [IoC container](https://github.com/quozd/awesome-dotnet#ioc). When resolving it from an IoC container, you need to register the domain event handlers first. 
 Castle.Windsor example:
 
 ```c#
