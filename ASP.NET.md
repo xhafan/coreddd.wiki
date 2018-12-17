@@ -13,7 +13,7 @@ And [Ninject](https://github.com/ninject/ninject) via following nuget packages:
 * [CoreDdd.Register.Ninject](https://www.nuget.org/packages/CoreDdd.Register.Ninject)
 * [CoreDdd.Nhibernate.Register.Ninject](https://www.nuget.org/packages/CoreDdd.Nhibernate.Register.Ninject)  
 
-For other IoC containers, manual registration of CoreDdd services into IoC container is needed.
+For other IoC containers, manual registration of CoreDdd services into an IoC container is needed.
 
 4. Add a new empty NHibernate configurator class, example:
 ```c#
