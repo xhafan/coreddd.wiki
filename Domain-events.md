@@ -48,7 +48,7 @@ CoreDdd supports two ways of domain event handling:
 * delayed handling of domain events
 
 ### Immediate handling of domain events when raised
-The domain events handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. Again, a domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is executed as a part of the database transaction. 
+The domain event handlers are executed immediately when the domain event is raised from the domain code running in a database transaction. Again, a domain event handler should not do much - for instance it should not do any database activity or any long processing, as it is executed as a part of the database transaction. 
 
 The following code initializes the domain events for an immediate handling when raised:
 
