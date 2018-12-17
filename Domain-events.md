@@ -106,7 +106,7 @@ services.Scan(scan => scan
 Ideally a domain event handler should just publish an event message over a [message bus](https://ardalis.com/bus-or-queue) notifying that something has happened, and subscribers of the message will handle the message, possibly in a different process or machine. Some message bus libraries like [Rebus](https://github.com/rebus-org/Rebus) or [NServiceBus](https://particular.net/nservicebus) allow to enlist the message publishing into an ambient transaction (`TransactionScope`) together with the database connection, making sure messages will not be published from domain event handlers in a case of an exception (e.g. database deadlock, SQL error, generic application exception, etc). This scenario is supported by CoreDdd when using [immediate handling of domain events when raised](#immediate-handling-of-domain-events-when-raised).
 
 ### Immediate or delayed domain event handling?
-Here are a pros and cons of immediate and delayed domain event handling.
+Here are pros and cons of immediate and delayed domain event handling.
 
 **Immediate domain event handling**  
 Pros:
